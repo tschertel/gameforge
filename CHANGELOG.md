@@ -2,6 +2,16 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.23.6] - 2026-11-29
+
+### Fixed
+- The RetroAchievements check of the Discs tab checks GameCube discs (ISO, GCM and RVZ, read straight from the RVZ without unpacking it), with the hash RetroAchievements uses for them; before, they were left out. Wii discs are listed as not checked yet.
+- **Rename…** says in the log which files already have the right name; before, it said to look at the log, which said nothing about them.
+
+### Changed
+- The Discs tab gathers **Check CHD…**, **RetroAchievements** and **Save an HTML report of each RetroAchievements check** in a **Check ▾** menu, as the ROMs tab does; the report choice was in **Names database ▾**.
+- A right-click on the log offers **Save log…**, which saves it as a text file where you choose, and **Clear log**. They replace the option of the About window that saved the log of each run to the `logs` folder.
+
 ## [2.23.5] - 2026-11-27
 
 ### Fixed
@@ -343,6 +353,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.23.6]: https://github.com/tschertel/gameforge/releases/tag/v2.23.6
 [2.23.5]: https://github.com/tschertel/gameforge/releases/tag/v2.23.5
 [2.23.4]: https://github.com/tschertel/gameforge/releases/tag/v2.23.4
 [2.23.3]: https://github.com/tschertel/gameforge/releases/tag/v2.23.3
