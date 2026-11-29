@@ -248,7 +248,7 @@ The game name is the official one, read from the file itself (needs `prod.keys`)
 
 ## Saving the log
 
-With **Save the log of each run to a file**, in the **About** window, what each run writes to the log (merging, converting, checking, renaming…) is also saved as a text file named with the date and time, such as `GameForge - 2026-11-26 09-30-05.txt`, in the `logs` folder next to `gameforge.json`. It is off by default, as the log holds the names of your files and folders.
+Right-clicking the log at the bottom of the window offers **Save log…**, which saves everything in it as a text file where you choose (named with the date and time, such as `GameForge - 2026-11-26 09-30-05.txt`), and **Clear log**, which empties it. The log holds the names of your files and folders.
 
 ## Theme
 

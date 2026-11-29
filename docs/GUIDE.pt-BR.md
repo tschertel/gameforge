@@ -249,7 +249,7 @@ O nome do jogo é o oficial, lido de dentro do próprio arquivo (precisa do `pro
 
 ## Salvar o log
 
-Com **Salvar o log de cada execução em arquivo**, na janela **Sobre**, o que cada execução escreve no log (juntar, converter, verificar, renomear…) também é salvo num arquivo de texto com a data e a hora no nome, como `GameForge - 2026-11-26 09-30-05.txt`, na pasta `logs` ao lado do `gameforge.json`. Vem desligado, porque o log tem os nomes dos seus arquivos e pastas.
+Clicar com o botão direito no log, embaixo na janela, oferece **Salvar log…**, que grava tudo o que está nele num arquivo de texto onde você escolher (com a data e a hora no nome, como `GameForge - 2026-11-26 09-30-05.txt`), e **Limpar log**, que o esvazia. O log tem os nomes dos seus arquivos e pastas.
 
 ## Tema
 

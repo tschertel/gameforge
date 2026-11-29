@@ -1,37 +1,48 @@
 package main
 
 import (
-	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
+
+	. "modernc.org/tk9.0"
 )
 
-// logsDirName is the folder, next to the configuration file, that holds the
-// saved logs of the runs.
-const logsDirName = "logs"
+// logMenu opens the log's right-click menu: save the log to a file, or
+// clear it.
+func (u *ui) logMenu(x, y int) {
+	m := Menu(Tearoff(false))
+	m.AddCommand(Lbl(T("log.menu_save")), Command(u.saveLog))
+	m.AddCommand(Lbl(T("log.menu_clear")), Command(u.clearLog))
+	Popup(m.Window, x, y, nil)
+}
 
-// saveRunLog writes the lines a run logged to "logs/GameForge - date
-// time.txt" next to the configuration file, in the language they are
-// shown in. A run that logged nothing writes no file.
-func saveRunLog(configPath string, lines []fmt.Stringer, now time.Time) error {
-	var b strings.Builder
-	for _, l := range lines {
-		b.WriteString(l.String())
-		b.WriteString("\n")
-	}
-	text := strings.TrimSpace(b.String())
+// saveLog asks where to save the log and writes it there as text, in the
+// language it is shown in.
+func (u *ui) saveLog() {
+	u.flush()
+	text := strings.TrimSpace(renderLog(u.logLines))
 	if text == "" {
-		return nil
+		return
 	}
-	dir := filepath.Join(filepath.Dir(configPath), logsDirName)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+	name := "GameForge - " + time.Now().Format("2006-01-02 15-04-05") + ".txt"
+	path := u.saveFile(name, []FileType{{TypeName: "Text", Extensions: []string{".txt"}}})
+	if path == "" {
+		return
 	}
-	path, err := freePath(dir, "GameForge - "+now.Format("2006-01-02 15-04-05"), ".txt")
-	if err != nil {
-		return err
+	if err := os.WriteFile(path, []byte(text+"\n"), 0o600); err != nil {
+		u.logf("log.save_error", err)
+	} else {
+		u.logf("log.saved", path)
 	}
-	return os.WriteFile(path, []byte(text+"\n"), 0o600)
+	u.flush()
+}
+
+// clearLog empties the log, with the lines not shown yet.
+func (u *ui) clearLog() {
+	u.mu.Lock()
+	u.pendingLog, u.logged = nil, false
+	u.mu.Unlock()
+	u.logLines = nil
+	u.log.Clear()
 }

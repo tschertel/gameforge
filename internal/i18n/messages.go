@@ -2153,19 +2153,14 @@ var messages = map[string]msg{
 		"Noms des DLC obsolètes",
 		"Nombres de los DLC desactualizados",
 	},
-	"opt.save_log": {
-		"Save the log of each run to a file",
-		"Salvar o log de cada execução em arquivo",
-		"Das Protokoll jedes Durchlaufs in einer Datei speichern",
-		"Enregistrer le journal de chaque exécution dans un fichier",
-		"Guardar el registro de cada ejecución en un archivo",
-	},
-	"opt.save_log.tip": {
-		"When a run ends (merging, converting, checking, renaming…), what it wrote to the log is saved as a text file named with the date and time, in %s. The log holds the names of your files and folders.",
-		"Quando uma execução termina (juntar, converter, verificar, renomear…), o que ela escreveu no log é salvo num arquivo de texto com a data e a hora no nome, em %s. O log tem os nomes dos seus arquivos e pastas.",
-		"Wenn ein Durchlauf endet (Zusammenführen, Umwandeln, Prüfen, Umbenennen…), wird, was er ins Protokoll geschrieben hat, als Textdatei mit Datum und Uhrzeit im Namen gespeichert, in %s. Das Protokoll enthält die Namen deiner Dateien und Ordner.",
-		"Quand une exécution se termine (fusion, conversion, vérification, renommage…), ce qu’elle a écrit dans le journal est enregistré dans un fichier texte nommé avec la date et l’heure, dans %s. Le journal contient les noms de vos fichiers et dossiers.",
-		"Cuando una ejecución termina (unir, convertir, verificar, renombrar…), lo que escribió en el registro se guarda en un archivo de texto con la fecha y la hora en el nombre, en %s. El registro tiene los nombres de tus archivos y carpetas.",
+	"log.menu_save":  {"Save log…", "Salvar log…", "Protokoll speichern…", "Enregistrer le journal…", "Guardar registro…"},
+	"log.menu_clear": {"Clear log", "Limpar log", "Protokoll leeren", "Effacer le journal", "Borrar registro"},
+	"log.saved": {
+		"Log saved: %s",
+		"Log salvo: %s",
+		"Protokoll gespeichert: %s",
+		"Journal enregistré : %s",
+		"Registro guardado: %s",
 	},
 	"log.save_error": {
 		"✗ The log could not be saved: %v",

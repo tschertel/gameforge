@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 	"strconv"
 
@@ -96,7 +95,8 @@ import (
 // RVZ) against RetroAchievements; Rename… says in the log which files
 // already have the right name; the Discs tab gathers Check CHD…, the
 // RetroAchievements check and the HTML report choice in a Check menu, as
-// the ROMs tab does.
+// the ROMs tab does; a right-click on the log saves or clears it, in place
+// of the option to save the log of each run.
 const appVersion = "2.23.6"
 
 // repoURL is the project's page, with the source code and the releases.
@@ -205,15 +205,6 @@ func (u *ui) showAbout() {
 	setTooltip(lists, T("upd.lists.tip"))
 	Grid(lists, Row(1), Column(0), Columnspan(3), Sticky("w"), Pady("2m 0"))
 	Grid(result, Row(2), Column(0), Columnspan(3), Sticky("w"), Pady("2m 0"))
-
-	// Saving the log of each run, for later review.
-	logVar := Variable(tclBool(u.cfg.SaveLog))
-	saveLog := f.TCheckbutton(Txt(T("opt.save_log")), logVar, Command(func() {
-		u.cfg.SaveLog = logVar.Get() == "1"
-		u.saveConfig()
-	}))
-	setTooltip(saveLog, T("opt.save_log.tip", filepath.Join(filepath.Dir(u.cfg.Path()), logsDirName)))
-	Grid(saveLog, Row(4), Column(0), Columnspan(2), Sticky("w"), Pady("3m 0"))
 
 	closeWin := func() {
 		tcl("grab", "release", path)

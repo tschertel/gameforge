@@ -3,11 +3,8 @@ package main
 import (
 	"encoding/csv"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"gameforge/internal/i18n"
 	"gameforge/internal/merge"
@@ -65,35 +62,5 @@ func TestMissingCSV(t *testing.T) {
 	r.Comma = ';'
 	if rows, err := r.ReadAll(); err != nil || len(rows) != 2 || rows[1][1] != "0100EBA004726000" {
 		t.Errorf("with semicolons: %q, %v", rows, err)
-	}
-}
-
-// TestSaveRunLog: the lines of a run go to a dated text file in the logs
-// folder; a run that logged nothing writes none, and two runs in the same
-// second get two files.
-func TestSaveRunLog(t *testing.T) {
-	dir := t.TempDir()
-	config := filepath.Join(dir, "gameforge.json")
-	now := time.Date(2026, 11, 26, 9, 30, 5, 0, time.Local)
-	if err := saveRunLog(config, []fmt.Stringer{lazyf(""), lazyf("  ")}, now); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(dir, logsDirName)); err == nil {
-		t.Error("an empty run made the logs folder")
-	}
-	lines := []fmt.Stringer{lazyf("▶ Checking a.nsz"), lazyf("✓ a.nsz: %d NCAs checked", 3)}
-	for range 2 {
-		if err := saveRunLog(config, lines, now); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for _, name := range []string{"GameForge - 2026-11-26 09-30-05.txt", "GameForge - 2026-11-26 09-30-05 (2).txt"} {
-		b, err := os.ReadFile(filepath.Join(dir, logsDirName, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(b) != "▶ Checking a.nsz\n✓ a.nsz: 3 NCAs checked\n" {
-			t.Errorf("%s: %q", name, b)
-		}
 	}
 }

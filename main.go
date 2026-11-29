@@ -99,7 +99,6 @@ type ui struct {
 	mu           sync.Mutex
 	pendingLog   []fmt.Stringer
 	logged       bool // something was logged since the log was last cleared
-	logStart     int  // the first line of logLines from the current run
 	pendingStat  *string
 	pendingProg  float64
 	progDirty    bool
@@ -732,6 +731,7 @@ func (u *ui) buildLog(parent *TFrameWidget) {
 	u.log = parent.Text(Font("TkFixedFont"), Wrap("word"), Height(8), Undo(false),
 		Yscrollcommand(func(e *Event) { e.ScrollSet(sb) }))
 	sb = parent.TScrollbar(Command(func(e *Event) { e.Yview(u.log) }))
+	Bind(u.log, "<Button-3>", Command(func(e *Event) { u.logMenu(e.XRoot, e.YRoot) }))
 	Grid(u.log, Row(0), Column(0), Sticky("news"))
 	Grid(sb, Row(0), Column(1), Sticky("ns"))
 	GridColumnConfigure(parent.Window, 0, Weight(1))
@@ -1277,11 +1277,7 @@ func (u *ui) addPaths(paths []string, replace bool) {
 	}
 	if replace {
 		u.clearList()
-		u.mu.Lock()
-		u.pendingLog, u.logged = nil, false
-		u.mu.Unlock()
-		u.logLines = nil
-		u.log.Clear()
+		u.clearLog()
 	}
 	known := map[string]bool{}
 	for _, p := range u.paths {
@@ -1505,18 +1501,6 @@ func (u *ui) updateSummary() {
 }
 
 func (u *ui) setBusy(b bool) {
-	if b != u.busy && u.log != nil {
-		// A run starts or ends: what it logged goes to a file, if wanted.
-		u.flush()
-		if b {
-			u.logStart = len(u.logLines)
-		} else if u.cfg.SaveLog && u.logStart <= len(u.logLines) {
-			if err := saveRunLog(u.cfg.Path(), u.logLines[u.logStart:], time.Now()); err != nil {
-				u.logf("log.save_error", err)
-				u.flush()
-			}
-		}
-	}
 	u.busy = b
 	for _, btn := range u.addButtons {
 		enable(btn, !b)
