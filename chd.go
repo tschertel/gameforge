@@ -81,9 +81,6 @@ var chdConverter = &converter{
 	},
 	run: convertDisc,
 	extra: func(u *ui, parent *TFrameWidget) []Widget {
-		check := parent.TButton(Txt(T("btn.check_chd")), Command(func() {
-			u.startCheck(u.openFiles([]FileType{{TypeName: "CHD", Extensions: []string{".chd"}}}))
-		}))
 		rename := parent.TButton(Txt(T("btn.rename")), Command(func() {
 			for _, t := range u.tabs {
 				if t.conv.id == "chd" {
@@ -92,14 +89,23 @@ var chdConverter = &converter{
 			}
 		}))
 		setTooltip(rename, T("drename.tip"))
-		raBtn := parent.TButton(Txt(T("btn.ra")), Command(func() {
+		// The checks share one menu, as in the ROMs tab.
+		check := parent.TMenubutton(Txt(T("check.menu")))
+		checkMenu := check.Menu(Tearoff(false))
+		checkMenu.AddCommand(Lbl(T("btn.check_chd")), Command(func() {
+			u.startCheck(u.openFiles([]FileType{{TypeName: "CHD", Extensions: []string{".chd"}}}))
+		}))
+		checkMenu.AddSeparator()
+		checkMenu.AddCommand(Lbl(T("check.ra")), Command(func() {
 			for _, t := range u.tabs {
 				if t.conv.id == "chd" {
 					t.checkRADiscs(u)
 				}
 			}
 		}))
-		setTooltip(raBtn, T("ra.tip_discs"))
+		u.addRAReportItem(checkMenu)
+		check.Configure(Mnu(checkMenu))
+		setTooltip(check, T("check.tip_discs")+"\n• RetroAchievements: "+T("ra.tip_discs"))
 		dbBtn := parent.TMenubutton(Txt(T("redump.menu")))
 		menu := dbBtn.Menu(Tearoff(false))
 		menu.AddCommand(Lbl(T("redump.update")), Command(u.updateRedump))
@@ -110,13 +116,12 @@ var chdConverter = &converter{
 				u.askRAKey()
 			}
 		}))
-		u.addRAReportItem(menu)
 		dbBtn.Configure(Mnu(menu))
 		discDB.status = parent.TLabel(Wraplength("45m"), Justify("left"))
 		setTooltip(dbBtn, T("redump.menu.tip"))
 		setTooltip(discDB.status, T("redump.menu.tip"))
 		u.showRedumpStatus()
-		return []Widget{check, rename, raBtn, parent.TSeparator(Orient("vertical")), dbBtn, discDB.status}
+		return []Widget{rename, check, parent.TSeparator(Orient("vertical")), dbBtn, discDB.status}
 	},
 	back: &convAction{
 		button: "btn.extract_chd",

@@ -3098,7 +3098,13 @@ var messages = map[string]msg{
 		"✓ Aucun doublon parmi les %d fichier(s).",
 		"✓ Ningún duplicado entre los %d archivo(s).",
 	},
-	"btn.ra": {"Check RetroAchievements", "Verificar RetroAchievements", "RetroAchievements prüfen", "Vérifier RetroAchievements", "Verificar RetroAchievements"},
+	"check.tip_discs": {
+		"• Check CHD…: checks every hunk of a .chd you pick, and its SHA-1 (right-clicking a CHD in the list does the same).",
+		"• Verificar CHD…: confere todos os blocos de um .chd que você escolhe, e o SHA-1 dele (o botão direito num CHD da lista faz o mesmo).",
+		"• CHD prüfen…: prüft jeden Block einer gewählten .chd-Datei und ihre SHA-1 (ein Rechtsklick auf eine CHD in der Liste tut dasselbe).",
+		"• Vérifier un CHD… : vérifie chaque bloc d'un .chd choisi, et son SHA-1 (un clic droit sur un CHD de la liste fait de même).",
+		"• Verificar CHD…: comprueba cada bloque de un .chd que eliges, y su SHA-1 (el botón derecho en un CHD de la lista hace lo mismo).",
+	},
 	"ra.update": {
 		"Update RetroAchievements game lists",
 		"Atualizar listas de jogos do RetroAchievements",
@@ -3338,11 +3344,11 @@ var messages = map[string]msg{
 	},
 
 	"ra.tip_discs": {
-		"Tells, in the status column, whether each checked CHD, ISO, CUE or GDI is a version RetroAchievements recognizes (PS1, PS2, PSP, Dreamcast, Saturn and Sega CD), from the hash RetroAchievements identifies discs by: the boot executable, PARAM.SFO and EBOOT.BIN on the PSP, or the disc's header, read without converting anything. Uses your own web API key (asked the first time). It does not look at your progress.",
-		"Mostra, na coluna de status, se cada CHD, ISO, CUE ou GDI marcado é uma versão que o RetroAchievements reconhece (PS1, PS2, PSP, Dreamcast, Saturn e Sega CD), pelo hash com que o RetroAchievements identifica os discos: o executável de boot, o PARAM.SFO e o EBOOT.BIN no PSP, ou o cabeçalho do disco, lidos sem converter nada. Usa a sua chave de API (pedida na primeira vez). Não olha o seu progresso.",
-		"Zeigt in der Statusspalte, ob jede markierte CHD-, ISO-, CUE- oder GDI-Datei eine Version ist, die RetroAchievements erkennt (PS1, PS2, PSP, Dreamcast, Saturn und Sega CD), anhand des Hashes, an dem RetroAchievements Discs erkennt: die Startdatei, PARAM.SFO und EBOOT.BIN bei der PSP oder der Kopf der Disc, gelesen ohne etwas umzuwandeln. Nutzt deinen eigenen Web-API-Schlüssel (beim ersten Mal abgefragt). Dein Fortschritt wird nicht angesehen.",
-		"Indique, dans la colonne d'état, si chaque CHD, ISO, CUE ou GDI coché est une version que RetroAchievements reconnaît (PS1, PS2, PSP, Dreamcast, Saturn et Sega CD), d'après le hash par lequel RetroAchievements identifie les disques : l'exécutable de démarrage, PARAM.SFO et EBOOT.BIN sur PSP, ou l'en-tête du disque, lus sans rien convertir. Utilise votre propre clé d'API web (demandée la première fois). Votre progression n'est pas consultée.",
-		"Indica, en la columna de estado, si cada CHD, ISO, CUE o GDI marcado es una versión que RetroAchievements reconoce (PS1, PS2, PSP, Dreamcast, Saturn y Sega CD), por el hash con el que RetroAchievements identifica los discos: el ejecutable de arranque, PARAM.SFO y EBOOT.BIN en PSP, o la cabecera del disco, leídos sin convertir nada. Usa tu propia clave de API web (pedida la primera vez). No mira tu progreso.",
+		"Tells, in the status column, whether each checked CHD, ISO, CUE, GDI or (GameCube) RVZ or GCM is a version RetroAchievements recognizes (PS1, PS2, PSP, Dreamcast, Saturn, Sega CD and GameCube), from the hash RetroAchievements identifies discs by: the boot executable, PARAM.SFO and EBOOT.BIN on the PSP, or the disc's header, read without converting anything. Uses your own web API key (asked the first time). It does not look at your progress.",
+		"Mostra, na coluna de status, se cada CHD, ISO, CUE, GDI ou (GameCube) RVZ ou GCM marcado é uma versão que o RetroAchievements reconhece (PS1, PS2, PSP, Dreamcast, Saturn, Sega CD e GameCube), pelo hash com que o RetroAchievements identifica os discos: o executável de boot, o PARAM.SFO e o EBOOT.BIN no PSP, ou o cabeçalho do disco, lidos sem converter nada. Usa a sua chave de API (pedida na primeira vez). Não olha o seu progresso.",
+		"Zeigt in der Statusspalte, ob jede markierte CHD-, ISO-, CUE- oder GDI-Datei oder (GameCube) RVZ- oder GCM-Datei eine Version ist, die RetroAchievements erkennt (PS1, PS2, PSP, Dreamcast, Saturn, Sega CD und GameCube), anhand des Hashes, an dem RetroAchievements Discs erkennt: die Startdatei, PARAM.SFO und EBOOT.BIN bei der PSP oder der Kopf der Disc, gelesen ohne etwas umzuwandeln. Nutzt deinen eigenen Web-API-Schlüssel (beim ersten Mal abgefragt). Dein Fortschritt wird nicht angesehen.",
+		"Indique, dans la colonne d'état, si chaque CHD, ISO, CUE, GDI ou (GameCube) RVZ ou GCM coché est une version que RetroAchievements reconnaît (PS1, PS2, PSP, Dreamcast, Saturn, Sega CD et GameCube), d'après le hash par lequel RetroAchievements identifie les disques : l'exécutable de démarrage, PARAM.SFO et EBOOT.BIN sur PSP, ou l'en-tête du disque, lus sans rien convertir. Utilise votre propre clé d'API web (demandée la première fois). Votre progression n'est pas consultée.",
+		"Indica, en la columna de estado, si cada CHD, ISO, CUE, GDI o (GameCube) RVZ o GCM marcado es una versión que RetroAchievements reconoce (PS1, PS2, PSP, Dreamcast, Saturn, Sega CD y GameCube), por el hash con el que RetroAchievements identifica los discos: el ejecutable de arranque, PARAM.SFO y EBOOT.BIN en PSP, o la cabecera del disco, leídos sin convertir nada. Usa tu propia clave de API web (pedida la primera vez). No mira tu progreso.",
 	},
 	"ra.empty_discs": {
 		"There are no disc images in the list to check.",
