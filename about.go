@@ -96,8 +96,11 @@ import (
 // already have the right name; the Discs tab gathers Check CHD…, the
 // RetroAchievements check and the HTML report choice in a Check menu, as
 // the ROMs tab does; a right-click on the log saves or clears it, in place
-// of the option to save the log of each run.
-const appVersion = "2.23.6"
+// of the option to save the log of each run, 2.23.7 shows in the app's
+// language the errors of renaming (a name already taken), of verifying
+// converted files, of the ROM tools, of the Recycle Bin and of the
+// RetroAchievements check of discs, which were always in English.
+const appVersion = "2.23.7"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = "https://github.com/tschertel/gameforge"

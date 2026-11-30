@@ -14,6 +14,7 @@ import (
 	"gameforge/internal/chd"
 	"gameforge/internal/ciso"
 	"gameforge/internal/discinfo"
+	"gameforge/internal/i18n"
 	"gameforge/internal/playlist"
 	"gameforge/internal/xiso"
 )
@@ -323,7 +324,7 @@ func compressCSO(ctx context.Context, in, out string, verify bool,
 	if verify {
 		sum, err := ciso.Hash(ctx, out, func(done, total int64) { progress(true, done, total) })
 		if err == nil && sum != res.SHA1 {
-			err = errors.New("content differs")
+			err = i18n.Errorf("err.differs")
 		}
 		if err != nil {
 			if ctx.Err() == nil {
@@ -345,7 +346,7 @@ func extractCSO(ctx context.Context, u *ui, in, out string, verify bool,
 	if verify {
 		sum, err := ciso.HashFile(ctx, out, func(done, total int64) { progress(true, done, total) })
 		if err == nil && sum != res.SHA1 {
-			err = errors.New("content differs")
+			err = i18n.Errorf("err.differs")
 		}
 		if err != nil {
 			if ctx.Err() == nil {

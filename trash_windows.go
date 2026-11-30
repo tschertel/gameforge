@@ -3,11 +3,11 @@
 package main
 
 import (
-	"errors"
-	"fmt"
 	"os"
 	"syscall"
 	"unsafe"
+
+	"gameforge/internal/i18n"
 )
 
 // shFileOp is SHFILEOPSTRUCTW with the natural alignment of 64-bit
@@ -47,13 +47,13 @@ func removeOriginal(path string) error {
 	op := shFileOp{op: foDelete, from: &from[0], flags: fofSilent | fofNoConfirm | fofAllowUndo | fofNoErrorUI | fofNoConfirmMkdir | fofWantNukeWarn}
 	r, _, _ := shFileOperation.Call(uintptr(unsafe.Pointer(&op)))
 	if r != 0 {
-		return fmt.Errorf("SHFileOperation error %#x", r)
+		return i18n.Errorf("err.trash_failed", r)
 	}
 	if op.aborted != 0 {
-		return errors.New("cancelled")
+		return i18n.Errorf("err.trash_cancelled")
 	}
 	if _, err := os.Stat(path); err == nil {
-		return errors.New("the file is still there")
+		return i18n.Errorf("err.trash_still_there")
 	}
 	return nil
 }

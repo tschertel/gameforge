@@ -15,6 +15,7 @@ import (
 	. "modernc.org/tk9.0"
 
 	"gameforge/internal/discinfo"
+	"gameforge/internal/i18n"
 	"gameforge/internal/rvz"
 	"gameforge/internal/wbfs"
 )
@@ -303,7 +304,7 @@ func compressRVZ(ctx context.Context, u *ui, it *convItem, out string, verify bo
 	if verify {
 		sum, err := rvz.Hash(ctx, out, func(done, total int64) { progress(true, done, total) })
 		if err == nil && sum != res.SHA1 {
-			err = fmt.Errorf("content differs")
+			err = i18n.Errorf("err.differs")
 		}
 		if err != nil {
 			if ctx.Err() == nil {

@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -11,6 +10,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
+	"gameforge/internal/i18n"
 	"gameforge/internal/n64"
 	"gameforge/internal/romcheck"
 )
@@ -183,7 +183,7 @@ func writeVerified(dst string, data []byte) error {
 		return err
 	}
 	if !bytes.Equal(back[:n], data) {
-		return errors.New("the new file differs from what was written")
+		return i18n.Errorf("err.written_differs")
 	}
 	if err := f.Close(); err != nil {
 		return err
@@ -259,7 +259,7 @@ var smdJob = romJob{
 			return err
 		}
 		if !romcheck.IsSMD(data, int64(len(data))) {
-			return errors.New("not an .smd file")
+			return i18n.Errorf("err.not_smd")
 		}
 		return writeVerified(dst, romcheck.DecodeSMD(data[512:]))
 	},
@@ -282,7 +282,7 @@ var headerJob = romJob{
 			return err
 		}
 		if !hasCopierHeader(src) {
-			return errors.New("no copier header")
+			return i18n.Errorf("err.no_copier_header")
 		}
 		return writeVerified(dst, data[512:])
 	},

@@ -1,8 +1,6 @@
 package main
 
 import (
-	"errors"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -14,7 +12,7 @@ func TestRenameFile(t *testing.T) {
 	a, b := filepath.Join(dir, "a.chd"), filepath.Join(dir, "b.chd")
 	os.WriteFile(a, []byte("a"), 0o644)
 	os.WriteFile(b, []byte("b"), 0o644)
-	if err := renameFile(a, b); !errors.Is(err, fs.ErrExist) {
+	if err := renameFile(a, b); err == nil {
 		t.Fatalf("over another file: %v", err)
 	}
 
@@ -36,7 +34,7 @@ func TestRenameFile(t *testing.T) {
 		t.Log("case-insensitive file system: only the first part ran")
 		return
 	}
-	if err := renameFile(lower, other); !errors.Is(err, fs.ErrExist) {
+	if err := renameFile(lower, other); err == nil {
 		t.Fatalf("case-only rename over another file: %v", err)
 	}
 	if b, _ := os.ReadFile(other); string(b) != "2" {

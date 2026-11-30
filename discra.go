@@ -15,6 +15,7 @@ import (
 	"gameforge/internal/chd"
 	"gameforge/internal/ciso"
 	"gameforge/internal/discinfo"
+	"gameforge/internal/i18n"
 	"gameforge/internal/retroach"
 	"gameforge/internal/rvz"
 )
@@ -69,7 +70,7 @@ func readSpans(spans []span, start int64) retroach.Disc {
 				return s.read(lba - s.start)
 			}
 		}
-		return nil, fmt.Errorf("sector %d is not in a data track", lba)
+		return nil, i18n.Errorf("err.sector_no_data", lba)
 	}}
 }
 
@@ -91,13 +92,13 @@ func chdReader(path string) (retroach.Disc, func(), error) {
 			}
 		}
 		done()
-		return retroach.Disc{}, nil, errors.New("no data track")
+		return retroach.Disc{}, nil, i18n.Errorf("err.no_data_track")
 	}
 	// GD-ROM: the high-density area starts with track 3 at sector 45000
 	// and the tracks follow each other; the last ends at 549150.
 	if len(d.Tracks) < 3 {
 		done()
-		return retroach.Disc{}, nil, errors.New("GD-ROM without track 3")
+		return retroach.Disc{}, nil, i18n.Errorf("err.gd_no_track3")
 	}
 	var spans []span
 	pos := int64(gdHighDensity)
@@ -176,7 +177,7 @@ func cueReader(path string) (retroach.Disc, func(), error) {
 		}
 		return fileSystemDisc(read), func() { f.Close() }, nil
 	}
-	return retroach.Disc{}, nil, errors.New("no data track")
+	return retroach.Disc{}, nil, i18n.Errorf("err.no_data_track")
 }
 
 // dreamcastIcon reads the disc label of a Dreamcast CHD or GDI, or

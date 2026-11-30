@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -10,6 +9,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
+	"gameforge/internal/i18n"
 	"gameforge/internal/merge"
 )
 
@@ -129,7 +129,7 @@ func renameFile(from, to string) error {
 func renameFree(from, to string) error {
 	if st, err := os.Stat(to); err == nil {
 		if fst, ferr := os.Stat(from); ferr != nil || !strings.EqualFold(from, to) || !os.SameFile(fst, st) {
-			return fmt.Errorf("%s: %w", filepath.Base(to), fs.ErrExist)
+			return i18n.Errorf("err.name_taken", filepath.Base(to))
 		}
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return err
