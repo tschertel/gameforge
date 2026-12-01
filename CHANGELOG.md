@@ -2,6 +2,11 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.23.7] - 2026-12-01
+
+### Fixed
+- Errors that were always written in English now follow the app's language: renaming a file to a name already taken (`… already exists`), a failed verification after converting to CSO, ZSO or RVZ (`content differs`), the ROM tools (not an .smd file, no copier header, a new file that differs from what was written), moving files to the Recycle Bin on Windows, and the RetroAchievements check of discs (no data track, GD-ROM without track 3). Errors from the system and technical errors about damaged files stay in English.
+
 ## [2.23.6] - 2026-11-29
 
 ### Fixed
@@ -353,6 +358,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.23.7]: https://github.com/tschertel/gameforge/releases/tag/v2.23.7
 [2.23.6]: https://github.com/tschertel/gameforge/releases/tag/v2.23.6
 [2.23.5]: https://github.com/tschertel/gameforge/releases/tag/v2.23.5
 [2.23.4]: https://github.com/tschertel/gameforge/releases/tag/v2.23.4
