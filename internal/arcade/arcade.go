@@ -113,7 +113,8 @@ type List struct {
 	Checked time.Time       // when it was last downloaded or found unchanged
 	Sets    map[string]*Set // by lowercase short name
 
-	index map[fileKey][]string // own files → sets, built on first use
+	index   map[fileKey][]string // own files → sets, built on first use
+	crcOnly bool                 // files are told apart by CRC alone (Flycast)
 }
 
 // DB holds the downloaded lists.
@@ -180,6 +181,9 @@ func Load(path string) (*DB, error) {
 	db := &DB{}
 	if err := cachefile.Load(path, db); err != nil {
 		return nil, err
+	}
+	if l := db.Lists["flycast"]; l != nil {
+		l.crcOnly = true
 	}
 	return db, nil
 }

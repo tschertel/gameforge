@@ -15,7 +15,7 @@ const BIOS_t BIOS[] =
 	{
 		"awbios",
 		{
-			{ 0, "bios0.ic23", 0x000000, 0x020000, 0x719b2b0b },
+			{ 0, "bios0.ic23", 0x000000, 0x010000, 0x719b2b0b }, // the file has 128 KB
 		}
 	},
 	{
@@ -121,5 +121,14 @@ func TestParseFlycast(t *testing.T) {
 	r = l.Audit("kofnw", parent, func(set string) ([]File, bool) { return []File{{"bios0.ic23", 0x20000, 0x719b2b0b}}, set == "awbios" })
 	if !r.OK() || len(r.Needs) != 0 || !slicesEq(r.Uses, "awbios") {
 		t.Errorf("kofnw audit %+v", r)
+	}
+
+	// Flycast's sizes are how much it loads: the 128 KB BIOS file whose
+	// table entry says 64 KB is the right one.
+	if r := l.Audit("awbios", []File{{"bios0.ic23", 0x20000, 0x719b2b0b}}, func(string) ([]File, bool) { return nil, false }); !r.OK() {
+		t.Errorf("awbios audit %+v", r)
+	}
+	if r := l.Audit("awbios", []File{{"bios0.ic23", 0x20000, 0x12345678}}, func(string) ([]File, bool) { return nil, false }); r.Wrong != 1 {
+		t.Errorf("awbios with another CRC %+v", r)
 	}
 }

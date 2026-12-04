@@ -17,6 +17,16 @@ type fileKey struct {
 	crc  uint32
 }
 
+// key is how the list tells files apart: by size and CRC, or by CRC alone
+// in Flycast's table, whose sizes are how much Flycast loads, not the size
+// of the file (it gives 64 KB for awbios's bios0.ic23, a 128 KB file).
+func (l *List) key(size int64, crc uint32) fileKey {
+	if l.crcOnly {
+		size = 0
+	}
+	return fileKey{size, crc}
+}
+
 // Result is what a check found about a set's archive.
 type Result struct {
 	Set     *Set     // the set of this name; nil if the list has none
@@ -47,7 +57,7 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 	own := map[fileKey]bool{}
 	byName := map[string]bool{}
 	for _, f := range files {
-		own[fileKey{f.Size, f.CRC}] = true
+		own[l.key(f.Size, f.CRC)] = true
 		byName[strings.ToLower(baseName(f.Name))] = true
 	}
 	// The sets it takes files from: its parent, then the parent's BIOS.
@@ -64,7 +74,7 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 		if fs, ok := other(a.Name); ok {
 			keys := map[fileKey]bool{}
 			for _, f := range fs {
-				keys[fileKey{f.Size, f.CRC}] = true
+				keys[l.key(f.Size, f.CRC)] = true
 			}
 			have[a.Name] = keys
 		}
@@ -75,7 +85,7 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 		if r.NoDump {
 			continue
 		}
-		k := fileKey{r.Size, r.CRC}
+		k := l.key(r.Size, r.CRC)
 		if own[k] {
 			continue
 		}
@@ -90,7 +100,7 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 			continue
 		}
 		if r.Merge != "" {
-			if owner := ownerOf(chain, k); owner != "" && have[owner] == nil {
+			if owner := l.ownerOf(chain, k); owner != "" && have[owner] == nil {
 				needs[owner] = true // a BIOS is only noted, below
 				continue
 			}
@@ -128,11 +138,11 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 
 // ownerOf returns the set of the chain whose own file this is (the one
 // that holds it in a split set).
-func ownerOf(chain []*Set, k fileKey) string {
+func (l *List) ownerOf(chain []*Set, k fileKey) string {
 	last := ""
 	for _, a := range chain {
 		for _, r := range a.Roms {
-			if (fileKey{r.Size, r.CRC}) == k {
+			if l.key(r.Size, r.CRC) == k {
 				if r.Merge == "" {
 					return a.Name
 				}
@@ -155,7 +165,7 @@ func (l *List) Identify(files []File) *Set {
 		for name, s := range l.Sets {
 			for _, r := range s.Roms {
 				if r.Merge == "" && !r.NoDump {
-					k := fileKey{r.Size, r.CRC}
+					k := l.key(r.Size, r.CRC)
 					if !slices.Contains(l.index[k], name) {
 						l.index[k] = append(l.index[k], name)
 					}
@@ -166,7 +176,7 @@ func (l *List) Identify(files []File) *Set {
 	count := map[string]int{}
 	seen := map[fileKey]bool{}
 	for _, f := range files {
-		k := fileKey{f.Size, f.CRC}
+		k := l.key(f.Size, f.CRC)
 		if seen[k] {
 			continue
 		}

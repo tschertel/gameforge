@@ -20,7 +20,7 @@ func ParseFlycast(r io.Reader) (*List, error) {
 		return nil, err
 	}
 	toks := cTokens(string(src))
-	l := &List{Sets: map[string]*Set{}}
+	l := &List{Sets: map[string]*Set{}, crcOnly: true}
 
 	// BIOS sets: { "naomi", { { region, "file", offset, length, crc, type }, … }, "archive" }
 	for _, e := range cArray(toks, "BIOS") {

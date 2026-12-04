@@ -99,8 +99,10 @@ import (
 // of the option to save the log of each run, 2.23.7 shows in the app's
 // language the errors of renaming (a name already taken), of verifying
 // converted files, of the ROM tools, of the Recycle Bin and of the
-// RetroAchievements check of discs, which were always in English.
-const appVersion = "2.23.7"
+// RetroAchievements check of discs, which were always in English, 2.23.8
+// checks Flycast's sets by CRC alone, as its table gives the size it loads
+// and not that of the file (awbios's 128 KB bios0.ic23 showed a wrong CRC).
+const appVersion = "2.23.8"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = "https://github.com/tschertel/gameforge"
