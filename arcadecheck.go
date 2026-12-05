@@ -236,6 +236,13 @@ func (u *ui) runArcade(emu arcade.Emulator, items []*convItem) {
 			}
 			u.setItemStatus(it, status)
 			u.println(line)
+			// The files' names and expected CRCs, to look for them.
+			for _, f := range r.Missing {
+				u.logf("arcade.missing_file", f.Name, f.CRC)
+			}
+			for _, f := range r.Wrong {
+				u.logf("arcade.wrong_file", f.Name, f.CRC)
+			}
 			if r.Set != nil && len(r.Bios) > 0 {
 				u.logf("arcade.bios_note", base, strings.Join(r.Bios, ".zip, ")+".zip")
 			}
