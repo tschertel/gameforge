@@ -115,7 +115,7 @@ func TestParseFlycast(t *testing.T) {
 		}
 		return nil, false
 	})
-	if !r.OK() || !slicesEq(r.Uses, "kofnw") || len(r.Needs) != 0 || !slicesEq(r.Bios, "awbios") || r.Missing != 0 {
+	if !r.OK() || !slicesEq(r.Uses, "kofnw") || len(r.Needs) != 0 || !slicesEq(r.Bios, "awbios") || len(r.Missing) != 0 {
 		t.Errorf("kofnwj without BIOS %+v", r)
 	}
 	r = l.Audit("kofnw", parent, func(set string) ([]File, bool) { return []File{{"bios0.ic23", 0x20000, 0x719b2b0b}}, set == "awbios" })
@@ -128,7 +128,7 @@ func TestParseFlycast(t *testing.T) {
 	if r := l.Audit("awbios", []File{{"bios0.ic23", 0x20000, 0x719b2b0b}}, func(string) ([]File, bool) { return nil, false }); !r.OK() {
 		t.Errorf("awbios audit %+v", r)
 	}
-	if r := l.Audit("awbios", []File{{"bios0.ic23", 0x20000, 0x12345678}}, func(string) ([]File, bool) { return nil, false }); r.Wrong != 1 {
+	if r := l.Audit("awbios", []File{{"bios0.ic23", 0x20000, 0x12345678}}, func(string) ([]File, bool) { return nil, false }); len(r.Wrong) != 1 {
 		t.Errorf("awbios with another CRC %+v", r)
 	}
 }

@@ -2912,6 +2912,20 @@ var messages = map[string]msg{
 		"Renommer… vérifie les fichiers .neo avec la liste Neo Geo de libretro.",
 		"Renombrar… verifica los archivos .neo con la lista de Neo Geo de libretro.",
 	},
+	"arcade.missing_file": {
+		"  missing: %s (CRC %08x)",
+		"  falta: %s (CRC %08x)",
+		"  fehlt: %s (CRC %08x)",
+		"  manquant : %s (CRC %08x)",
+		"  falta: %s (CRC %08x)",
+	},
+	"arcade.wrong_file": {
+		"  another CRC: %s (expected %08x)",
+		"  CRC diferente: %s (esperado %08x)",
+		"  andere CRC: %s (erwartet %08x)",
+		"  autre CRC : %s (attendu %08x)",
+		"  otro CRC: %s (esperado %08x)",
+	},
 	"arcade.bios_note": {
 		"  %s also uses the BIOS %s, which is not in this folder; its files were not checked.",
 		"  %s também usa o BIOS %s, que não está nesta pasta; os arquivos dele não foram verificados.",

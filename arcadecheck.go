@@ -344,11 +344,11 @@ func arcadeResult(emu arcade.Emulator, base string, r arcade.Result, chds []stri
 		return i18n.M("arcade.st_ok", emu.Name, title), i18n.M("arcade.ok", base, title+uses)
 	}
 	var why joined
-	if r.Missing > 0 {
-		why = append(why, i18n.M("arcade.missing", r.Missing))
+	if len(r.Missing) > 0 {
+		why = append(why, i18n.M("arcade.missing", len(r.Missing)))
 	}
-	if r.Wrong > 0 {
-		why = append(why, i18n.M("arcade.wrong", r.Wrong))
+	if len(r.Wrong) > 0 {
+		why = append(why, i18n.M("arcade.wrong", len(r.Wrong)))
 	}
 	if len(r.Needs) > 0 {
 		why = append(why, i18n.M("arcade.needs", strings.Join(r.Needs, ".zip, ")+".zip"))

@@ -94,15 +94,15 @@ func TestAudit(t *testing.T) {
 		t.Errorf("split %+v", r)
 	}
 	// Without the BIOS the game is complete; the BIOS is only noted.
-	if r := l.Audit("blazstar", parent, none); !r.OK() || len(r.Needs) != 0 || !slicesEq(r.Bios, "neogeo") || r.Missing != 0 {
+	if r := l.Audit("blazstar", parent, none); !r.OK() || len(r.Needs) != 0 || !slicesEq(r.Bios, "neogeo") || len(r.Missing) != 0 {
 		t.Errorf("no BIOS %+v", r)
 	}
 	// A file missing, and one with another CRC.
 	r = l.Audit("blazstar", []File{parent[0], {"239-c1.c1", 4194304, 0xdeadbeef}}, withBios)
-	if r.OK() || r.Wrong != 1 || r.Missing != 0 {
+	if r.OK() || len(r.Wrong) != 1 || r.Wrong[0].Name != "239-c1.c1" || len(r.Missing) != 0 {
 		t.Errorf("wrong CRC %+v", r)
 	}
-	if r := l.Audit("blazstar", parent[:1], withBios); r.Missing != 1 {
+	if r := l.Audit("blazstar", parent[:1], withBios); len(r.Missing) != 1 {
 		t.Errorf("missing %+v", r)
 	}
 	// A split clone needs its parent; the BIOS is only noted.
@@ -209,7 +209,7 @@ func TestRealList(t *testing.T) {
 		files, _ := read(z)
 		name := strings.TrimSuffix(filepath.Base(z), ".zip")
 		r := l.Audit(name, files, func(set string) ([]File, bool) { return read(filepath.Join(dir, set+".zip")) })
-		t.Logf("%s: ok=%v missing=%d wrong=%d needs=%v uses=%v like=%v", name, r.OK(), r.Missing, r.Wrong, r.Needs, r.Uses, r.Like != nil)
+		t.Logf("%s: ok=%v missing=%d wrong=%d needs=%v uses=%v like=%v", name, r.OK(), len(r.Missing), len(r.Wrong), r.Needs, r.Uses, r.Like != nil)
 	}
 }
 

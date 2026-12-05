@@ -101,7 +101,8 @@ import (
 // converted files, of the ROM tools, of the Recycle Bin and of the
 // RetroAchievements check of discs, which were always in English, 2.23.8
 // checks Flycast's sets by CRC alone, as its table gives the size it loads
-// and not that of the file (awbios's 128 KB bios0.ic23 showed a wrong CRC).
+// and not that of the file (awbios's 128 KB bios0.ic23 showed a wrong CRC),
+// and logs the name and expected CRC of each missing or wrong file of a set.
 const appVersion = "2.23.8"
 
 // repoURL is the project's page, with the source code and the releases.

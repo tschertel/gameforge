@@ -30,8 +30,8 @@ func (l *List) key(size int64, crc uint32) fileKey {
 // Result is what a check found about a set's archive.
 type Result struct {
 	Set     *Set     // the set of this name; nil if the list has none
-	Missing int      // files neither in the archive nor in the sets it uses
-	Wrong   int      // files present under their name, with another CRC
+	Missing []Rom    // files neither in the archive nor in the sets it uses
+	Wrong   []Rom    // files present under their name, with another CRC
 	Needs   []string // parent sets the archive needs, not in the folder
 	Bios    []string // BIOS sets it uses, not in the folder: not checked
 	Uses    []string // sets in the folder whose files it uses
@@ -40,7 +40,7 @@ type Result struct {
 
 // OK reports whether the set is complete.
 func (r Result) OK() bool {
-	return r.Set != nil && r.Missing == 0 && r.Wrong == 0 && len(r.Needs) == 0
+	return r.Set != nil && len(r.Missing) == 0 && len(r.Wrong) == 0 && len(r.Needs) == 0
 }
 
 // Audit checks the archive of a set: name is its file name without the
@@ -106,9 +106,9 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 			}
 		}
 		if byName[strings.ToLower(r.Name)] {
-			res.Wrong++
+			res.Wrong = append(res.Wrong, r)
 		} else {
-			res.Missing++
+			res.Missing = append(res.Missing, r)
 		}
 	}
 	// BIOS sets the emulator loads too (Flycast's), whatever they hold.
