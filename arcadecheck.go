@@ -314,16 +314,17 @@ func neoResult(emu arcade.Emulator, base string, files []arcade.File, db *nointr
 			continue
 		}
 		var why fmt.Stringer = i18n.M("arcade.neo_nolist")
+		status := i18n.M("arcade.st_neo", emu.Name)
 		if db.Has(neoSystem) {
-			why = i18n.M("arcade.neo_unknown")
+			why, status = i18n.M("arcade.neo_unknown"), i18n.M("arcade.st_neo_unknown")
 			for _, m := range db.Find(f.CRC, f.Size, neoSystem) {
 				if m.System == neoSystem {
-					why = i18n.M("arcade.neo_known", m.Name)
+					why, status = i18n.M("arcade.neo_known", m.Name), i18n.M("arcade.st_neo_known")
 					break
 				}
 			}
 		}
-		return i18n.M("arcade.st_neo", emu.Name), i18n.M("arcade.neo", base, emu.Name, why), true
+		return status, i18n.M("arcade.neo", base, emu.Name, why), true
 	}
 	return nil, nil, false
 }

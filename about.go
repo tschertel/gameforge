@@ -102,7 +102,8 @@ import (
 // RetroAchievements check of discs, which were always in English, 2.23.8
 // checks Flycast's sets by CRC alone, as its table gives the size it loads
 // and not that of the file (awbios's 128 KB bios0.ic23 showed a wrong CRC),
-// and logs the name and expected CRC of each missing or wrong file of a set.
+// logs the name and expected CRC of each missing or wrong file of a set,
+// and shows in the status of a .neo file whether libretro's list knows it.
 const appVersion = "2.23.8"
 
 // repoURL is the project's page, with the source code and the releases.
