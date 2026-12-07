@@ -2,6 +2,14 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.23.9] - 2026-12-07
+
+### Fixed
+- The arcade set check no longer counts a game's own files put in the BIOS archive (`neogeo.zip` or `neogeo.7z`): a game whose files were only there showed as complete. Checking the BIOS archive itself lists, with name and CRC, each file in it that is not the BIOS's.
+- A ZIP or 7z holding a `.neo` file is checked as a `.neo` (against libretro's Neo Geo list) even when its name is that of an arcade set, such as `Pulstar.7z`; before, it was checked as the set.
+- The log names the parent or BIOS archive the set check used as it is in the folder (`neogeo.7z`); before, it always wrote `.zip`.
+- The `.neo` check no longer writes an empty `()` where the list's version goes: libretro's Neo Geo list states none.
+
 ## [2.23.8] - 2026-12-07
 
 ### Fixed
@@ -367,6 +375,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.23.9]: https://github.com/tschertel/gameforge/releases/tag/v2.23.9
 [2.23.8]: https://github.com/tschertel/gameforge/releases/tag/v2.23.8
 [2.23.7]: https://github.com/tschertel/gameforge/releases/tag/v2.23.7
 [2.23.6]: https://github.com/tschertel/gameforge/releases/tag/v2.23.6
