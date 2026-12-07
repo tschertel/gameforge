@@ -2,6 +2,15 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.23.8] - 2026-12-07
+
+### Fixed
+- The arcade set check for Flycast (Naomi, Naomi 2, Atomiswave) compares files by CRC alone: Flycast's table gives how much of a file it loads, not the file's size, so the right 128 KB `bios0.ic23` of `awbios` showed `1 with another CRC`.
+
+### Changed
+- The arcade set check writes below each incomplete set the name and expected CRC of each missing file and of each file with another CRC, instead of only how many there are.
+- The Status column of `.neo` files (Neo Geo games in one file, for Geolith and the NeoSD) says whether libretro's Neo Geo list knows their CRC, as the log does; the log line is shorter.
+
 ## [2.23.7] - 2026-12-01
 
 ### Fixed
@@ -358,6 +367,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.23.8]: https://github.com/tschertel/gameforge/releases/tag/v2.23.8
 [2.23.7]: https://github.com/tschertel/gameforge/releases/tag/v2.23.7
 [2.23.6]: https://github.com/tschertel/gameforge/releases/tag/v2.23.6
 [2.23.5]: https://github.com/tschertel/gameforge/releases/tag/v2.23.5
