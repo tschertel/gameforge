@@ -105,7 +105,11 @@ import (
 // logs the name and expected CRC of each missing or wrong file of a set,
 // and shows in the status of a .neo file whether libretro's list knows it.
 // 2.23.9 leaves out the empty "()" of the .neo check, as libretro's Neo Geo
-// list states no version.
+// list states no version, and names the parent or BIOS archive found
+// (neogeo.7z) as it is, not always as a .zip. The set check no longer
+// takes a game's own files from the BIOS archive, lists the files of a
+// BIOS archive that are not the BIOS's, and checks an archive holding a
+// .neo as a .neo even when it has a set's name.
 const appVersion = "2.23.9"
 
 // repoURL is the project's page, with the source code and the releases.

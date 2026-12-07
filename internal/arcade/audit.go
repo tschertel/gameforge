@@ -36,11 +36,12 @@ type Result struct {
 	Bios    []string // BIOS sets it uses, not in the folder: not checked
 	Uses    []string // sets in the folder whose files it uses
 	Like    *Set     // for an unknown name: the set the files are
+	Extra   []File   // in a BIOS set's archive, files that are not the BIOS's
 }
 
 // OK reports whether the set is complete.
 func (r Result) OK() bool {
-	return r.Set != nil && len(r.Missing) == 0 && len(r.Wrong) == 0 && len(r.Needs) == 0
+	return r.Set != nil && len(r.Missing) == 0 && len(r.Wrong) == 0 && len(r.Needs) == 0 && len(r.Extra) == 0
 }
 
 // Audit checks the archive of a set: name is its file name without the
@@ -89,9 +90,11 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 		if own[k] {
 			continue
 		}
+		// A game's own files are never in a BIOS set: one put in the BIOS
+		// archive does not count.
 		found := false
 		for _, a := range chain {
-			if have[a.Name][k] {
+			if have[a.Name][k] && (!a.Bios || r.Merge != "") {
 				uses[a.Name], found = true, true
 				break
 			}
@@ -109,6 +112,19 @@ func (l *List) Audit(name string, files []File, other func(set string) ([]File, 
 			res.Wrong = append(res.Wrong, r)
 		} else {
 			res.Missing = append(res.Missing, r)
+		}
+	}
+	// A BIOS archive holds only the BIOS: other files there (a game's, put
+	// there to make it pass) are listed.
+	if s.Bios {
+		mine := map[fileKey]bool{}
+		for _, r := range s.Roms {
+			mine[l.key(r.Size, r.CRC)] = true
+		}
+		for _, f := range files {
+			if !mine[l.key(f.Size, f.CRC)] {
+				res.Extra = append(res.Extra, f)
+			}
 		}
 	}
 	// BIOS sets the emulator loads too (Flycast's), whatever they hold.

@@ -105,6 +105,18 @@ func TestAudit(t *testing.T) {
 	if r := l.Audit("blazstar", parent[:1], withBios); len(r.Missing) != 1 {
 		t.Errorf("missing %+v", r)
 	}
+	// A game's own file put in the BIOS archive does not count, and the
+	// BIOS archive lists it as extra.
+	stuffed := folder(map[string][]File{"neogeo": append(append([]File{}, bios...), parent[1])})
+	if r := l.Audit("blazstar", parent[:1], stuffed); len(r.Missing) != 1 {
+		t.Errorf("game file in the BIOS %+v", r)
+	}
+	if r := l.Audit("neogeo", append(append([]File{}, bios...), parent[1]), none); r.OK() || len(r.Extra) != 1 || r.Extra[0].Name != parent[1].Name {
+		t.Errorf("extra in the BIOS %+v", r)
+	}
+	if r := l.Audit("neogeo", bios, none); !r.OK() {
+		t.Errorf("BIOS %+v", r)
+	}
 	// A split clone needs its parent; the BIOS is only noted.
 	clone := []File{{"239-p1a.p1", 1048576, 0x11111111}}
 	if r := l.Audit("blazstara", clone, none); r.OK() || !slicesEq(r.Needs, "blazstar") || !slicesEq(r.Bios, "neogeo") {

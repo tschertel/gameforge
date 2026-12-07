@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -223,14 +224,16 @@ func (u *ui) runArcade(emu arcade.Emulator, items []*convItem) {
 				read[p] = fs
 				return fs, true
 			}
+			// A .neo is a whole game in one file, never an arcade set, even
+			// when the archive has a set's name.
+			if st, l, ok := neoResult(emu, base, files, neo); ok {
+				u.setItemStatus(it, st)
+				u.println(l)
+				continue
+			}
 			r := list.Audit(strings.TrimSuffix(base, filepath.Ext(base)), files, other)
 			chds := missingChds(dir, r.Set, list)
-			status, line := arcadeResult(emu, base, r, chds)
-			if r.Set == nil && r.Like == nil {
-				if st, l, ok := neoResult(emu, base, files, neo); ok {
-					status, line = st, l
-				}
-			}
+			status, line := arcadeResult(emu, base, dir, r, chds)
 			if r.OK() && len(chds) == 0 {
 				complete++
 			}
@@ -242,6 +245,9 @@ func (u *ui) runArcade(emu arcade.Emulator, items []*convItem) {
 			}
 			for _, f := range r.Wrong {
 				u.logf("arcade.wrong_file", f.Name, f.CRC)
+			}
+			for _, f := range r.Extra {
+				u.logf("arcade.extra_file", f.Name, f.CRC)
 			}
 			if r.Set != nil && len(r.Bios) > 0 {
 				u.logf("arcade.bios_note", base, strings.Join(r.Bios, ".zip, ")+".zip")
@@ -332,7 +338,7 @@ func neoResult(emu arcade.Emulator, base string, files []arcade.File, db *nointr
 const neoSystem = "Neo Geo"
 
 // arcadeResult is the status of a checked archive and its log line.
-func arcadeResult(emu arcade.Emulator, base string, r arcade.Result, chds []string) (fmt.Stringer, fmt.Stringer) {
+func arcadeResult(emu arcade.Emulator, base, dir string, r arcade.Result, chds []string) (fmt.Stringer, fmt.Stringer) {
 	switch {
 	case r.Set == nil && r.Like != nil:
 		return i18n.M("arcade.st_like", emu.Name, r.Like.Name),
@@ -344,7 +350,11 @@ func arcadeResult(emu arcade.Emulator, base string, r arcade.Result, chds []stri
 	if r.OK() && len(chds) == 0 {
 		uses := ""
 		if len(r.Uses) > 0 {
-			uses = " (+ " + strings.Join(r.Uses, ".zip, ") + ".zip)"
+			var files []string // as found in the folder: neogeo.zip or neogeo.7z
+			for _, set := range r.Uses {
+				files = append(files, filepath.Base(cmp.Or(setArchive(dir, set), set+".zip")))
+			}
+			uses = " (+ " + strings.Join(files, ", ") + ")"
 		}
 		if !r.Set.Works {
 			return i18n.M("arcade.st_ok_bad", emu.Name, title), i18n.M("arcade.ok_bad", base, title+uses, emu.Name)
@@ -357,6 +367,9 @@ func arcadeResult(emu arcade.Emulator, base string, r arcade.Result, chds []stri
 	}
 	if len(r.Wrong) > 0 {
 		why = append(why, i18n.M("arcade.wrong", len(r.Wrong)))
+	}
+	if len(r.Extra) > 0 {
+		why = append(why, i18n.M("arcade.extra", len(r.Extra)))
 	}
 	if len(r.Needs) > 0 {
 		why = append(why, i18n.M("arcade.needs", strings.Join(r.Needs, ".zip, ")+".zip"))

@@ -2947,6 +2947,20 @@ var messages = map[string]msg{
 		"  autre CRC : %s (attendu %08x)",
 		"  otro CRC: %s (esperado %08x)",
 	},
+	"arcade.extra": {
+		"%d file(s) that are not the BIOS's",
+		"%d arquivo(s) que não são do BIOS",
+		"%d Datei(en), die nicht zum BIOS gehören",
+		"%d fichier(s) qui ne sont pas du BIOS",
+		"%d archivo(s) que no son de la BIOS",
+	},
+	"arcade.extra_file": {
+		"  not the BIOS's: %s (CRC %08x)",
+		"  não é do BIOS: %s (CRC %08x)",
+		"  gehört nicht zum BIOS: %s (CRC %08x)",
+		"  pas du BIOS : %s (CRC %08x)",
+		"  no es de la BIOS: %s (CRC %08x)",
+	},
 	"arcade.bios_note": {
 		"  %s also uses the BIOS %s, which is not in this folder; its files were not checked.",
 		"  %s também usa o BIOS %s, que não está nesta pasta; os arquivos dele não foram verificados.",

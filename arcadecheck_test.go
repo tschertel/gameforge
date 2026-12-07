@@ -59,13 +59,13 @@ func TestArcadeFolder(t *testing.T) {
 	i18n.Set("en")
 	emu, _ := arcade.EmulatorByID("fbneo")
 	r := l.Audit("game", files, other)
-	st, line := arcadeResult(emu, "game.zip", r, nil)
+	st, line := arcadeResult(emu, "game.zip", dir, r, nil)
 	if !r.OK() || st.String() != "✓ FBNeo: Game" || !strings.Contains(line.String(), "(+ bios.zip)") {
 		t.Errorf("complete: %q, %q", st, line)
 	}
 	os.Remove(filepath.Join(dir, "bios.zip"))
 	r = l.Audit("game", files, other)
-	st, _ = arcadeResult(emu, "game.zip", r, nil)
+	st, _ = arcadeResult(emu, "game.zip", t.TempDir(), r, nil)
 	if !r.OK() || st.String() != "✓ FBNeo: Game" || len(r.Bios) != 1 || r.Bios[0] != "bios" {
 		t.Errorf("no BIOS: %q", st)
 	}
@@ -92,7 +92,7 @@ func TestMissingChds(t *testing.T) {
 		t.Errorf("radirgy: %v", m)
 	}
 	emu, _ := arcade.EmulatorByID("flycast")
-	st, _ := arcadeResult(emu, "radirgy.zip", arcade.Result{Set: l.Sets["radirgy"]}, []string{"radirgy/gdl-0032a.chd"})
+	st, _ := arcadeResult(emu, "radirgy.zip", t.TempDir(), arcade.Result{Set: l.Sets["radirgy"]}, []string{"radirgy/gdl-0032a.chd"})
 	if st.String() != "✗ Flycast: needs the CHD radirgy/gdl-0032a.chd" {
 		t.Errorf("status %q", st)
 	}
