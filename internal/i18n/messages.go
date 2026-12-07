@@ -2835,6 +2835,13 @@ var messages = map[string]msg{
 		"Vérification de %d fichier(s) .neo avec la liste Neo Geo de libretro (%s)…",
 		"Verificando %d archivo(s) .neo con la lista de Neo Geo de libretro (%s)…",
 	},
+	"neo.start_nover": {
+		"Checking %d .neo file(s) against libretro's Neo Geo list…",
+		"Verificando %d arquivo(s) .neo com a lista de Neo Geo do libretro…",
+		"Prüfe %d .neo-Datei(en) mit der Neo-Geo-Liste von libretro…",
+		"Vérification de %d fichier(s) .neo avec la liste Neo Geo de libretro…",
+		"Verificando %d archivo(s) .neo con la lista de Neo Geo de libretro…",
+	},
 	"neo.summary": {
 		"%d of %d .neo file(s) are in the list.",
 		"%d de %d arquivo(s) .neo estão na lista.",

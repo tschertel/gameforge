@@ -118,7 +118,11 @@ func (u *ui) runNeo(roms []romFile, mark neoMark) {
 	u.setBusy(true)
 	enable(u.cancelBtn, true)
 	db := u.noIntroDB()
-	u.logf("neo.start", len(roms), db.Lists[neoSystem].Version)
+	if v := db.Lists[neoSystem].Version; v != "" {
+		u.logf("neo.start", len(roms), v)
+	} else {
+		u.logf("neo.start_nover", len(roms)) // libretro's Neo Geo list states none
+	}
 	go func() {
 		defer u.recoverPanic()
 		defer cancel()

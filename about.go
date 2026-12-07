@@ -104,7 +104,9 @@ import (
 // and not that of the file (awbios's 128 KB bios0.ic23 showed a wrong CRC),
 // logs the name and expected CRC of each missing or wrong file of a set,
 // and shows in the status of a .neo file whether libretro's list knows it.
-const appVersion = "2.23.8"
+// 2.23.9 leaves out the empty "()" of the .neo check, as libretro's Neo Geo
+// list states no version.
+const appVersion = "2.23.9"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = "https://github.com/tschertel/gameforge"
