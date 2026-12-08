@@ -2,6 +2,21 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.24.0] - 2026-12-08
+
+### Added
+- The RetroAchievements check of the ROMs tab checks arcade sets (FBNeo, MAME, NAOMI, Atomiswave) against RetroAchievements' Arcade list, by the set's name, as RetroAchievements does. BIOS sets (`neogeo`, `awbios`) are left out with a note saying they are BIOS files.
+- The Discs tab has **Delete the originals after verifying**, as the ROMs tab does: with it on, every conversion is verified, and only then are the original image and all its files removed (a `.cue` or `.gdi` with every track file it names, the `.wbf1`… parts of a split WBFS, or the one file). On Windows they go to the Recycle Bin.
+- The Discs and ROMs lists check or uncheck every file with a box in the header of the File column; it replaces the two buttons that did it.
+
+### Fixed
+- An arcade set's Platform is its system even when its files' extensions are a console's: `esprade` showed `Intellivision` for its `.int` files.
+- The file and folder dialogs follow the theme after it is switched; before, they kept the colors of the theme in use when they were first opened.
+- The RetroAchievements note for a version it does not recognize is a complete sentence.
+
+### Changed
+- The ROMs tab's **Delete checked…** moved from the toolbar into **Tools ▾**, last, apart from the other tools.
+
 ## [2.23.9] - 2026-12-07
 
 ### Fixed
@@ -375,6 +390,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.24.0]: https://github.com/tschertel/gameforge/releases/tag/v2.24.0
 [2.23.9]: https://github.com/tschertel/gameforge/releases/tag/v2.23.9
 [2.23.8]: https://github.com/tschertel/gameforge/releases/tag/v2.23.8
 [2.23.7]: https://github.com/tschertel/gameforge/releases/tag/v2.23.7

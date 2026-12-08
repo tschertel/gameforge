@@ -12,9 +12,7 @@
 
 Current version: **2.24.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
-> **New in 2.21: Collection report.** Point it at your `ROMS` folder and get one HTML page of all your games, by console, with search and filters. It shows the games you have on more than one console, such as *LEGO Star Wars II* on PS2, PSP, GBA and Xbox, or *Street Fighter Alpha 3* on CPS2 (`sfa3.zip`) and PS1. In the ROMs tab: **Check ▾ → Collection report**.
-
-![The collection report, showing the games on more than one console](docs/images/en/collection.png)
+> **New in 2.24: RetroAchievements for arcade.** The ROMs tab checks your FBNeo, MAME, NAOMI and Atomiswave sets against RetroAchievements' Arcade list, as it does for consoles. The Discs tab can delete the original images (CUE/BIN, GDI, ISO…) after a verified conversion, as the ROMs tab does after compressing.
 
 ## What it does
 
@@ -38,6 +36,7 @@ For PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox and more:
 - **Shows what each disc is**: product code, region, version, and the icon or disc label.
 - **Renames** discs with their **Redump** names.
 - **Checks RetroAchievements**: whether your version of each game has achievements.
+- **Deletes the originals** after a verified conversion, if you want: a CUE with all its BIN files, a GDI with its tracks, an ISO.
 
 ### ROMs
 
@@ -45,10 +44,12 @@ For PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox and more:
 
 - **Compresses** ROMs to **7z** or **ZIP** (for emulators that crash on 7z), one archive per game; recompresses arcade ZIPs to 7z, and turns 7z files into ZIPs.
 - **Renames** ROMs with their **No-Intro** names, finds **duplicates** and keeps **one version per game** (1G1R) by your preferred regions.
-- **Collection report** (new): an HTML page of the games in your console folders, with a search field and filters, that shows which games you have on more than one console, arcade sets included.
+- **Collection report**: an HTML page of the games in your console folders, with a search field and filters, that shows which games you have on more than one console, arcade sets included.
 - **Checks arcade sets** for FBNeo, the RetroArch MAME cores and Flycast (NAOMI, Atomiswave), and tells the AES and MVS versions of Neo Geo games apart.
-- **Checks RetroAchievements**. A click on the status of an unsupported version opens the list of the versions RetroAchievements accepts, and each check can save an HTML report.
+- **Checks RetroAchievements**, arcade sets included. A click on the status of an unsupported version opens the list of the versions RetroAchievements accepts, and each check can save an HTML report.
 - **Tools** trim Nintendo DS ROMs, convert Nintendo 64 ROMs to `.z64` and Mega Drive `.smd` files to `.md`, and remove SNES and PC Engine copier headers. **Check ▾ → Header checksums** tells whether N64, SNES, Mega Drive and DS ROMs match the checksum in their header.
+
+![The collection report, showing the games on more than one console](docs/images/en/collection.png)
 
 ### Nice touches
 
