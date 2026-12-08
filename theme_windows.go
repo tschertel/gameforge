@@ -16,7 +16,37 @@ var (
 	regGetValue  = advapi32.NewProc("RegGetValueW")
 	dwmSetAttr   = dwmapi.NewProc("DwmSetWindowAttribute")
 	setWindowPos = user32.NewProc("SetWindowPos")
+	uxtheme      = syscall.NewLazyDLL("uxtheme.dll")
+	kernel32     = syscall.NewLazyDLL("kernel32.dll")
+	getProcAddr  = kernel32.NewProc("GetProcAddress")
 )
+
+// setMenusDark makes Windows draw the frame of the menus dark or light: Tk
+// colors their items, but Windows draws the frame around them, white
+// unless the program asks for dark menus. The functions for that have no
+// name in uxtheme.dll, only numbers (Windows 10 1903 and later):
+// SetPreferredAppMode is 135, FlushMenuThemes 136. On older Windows they
+// are missing and nothing happens.
+func setMenusDark(dark bool) {
+	if uxtheme.Load() != nil {
+		return
+	}
+	proc := func(ordinal uintptr) uintptr {
+		p, _, _ := getProcAddr.Call(uxtheme.Handle(), ordinal)
+		return p
+	}
+	setMode, flush := proc(135), proc(136)
+	if setMode == 0 || flush == 0 {
+		return
+	}
+	const forceDark, forceLight = 2, 3
+	mode := uintptr(forceLight)
+	if dark {
+		mode = forceDark
+	}
+	syscall.SyscallN(setMode, mode)
+	syscall.SyscallN(flush)
+}
 
 // systemDark reports whether Windows is set to dark mode for apps.
 func systemDark() bool {
@@ -31,6 +61,7 @@ func systemDark() bool {
 
 // setTitleBarDark draws the main window's title bar dark or light.
 func setTitleBarDark(dark bool) {
+	setMenusDark(dark)
 	hwnd, err := strconv.ParseUint(strings.TrimPrefix(tcl("wm", "frame", "."), "0x"), 16, 64)
 	if err != nil || hwnd == 0 {
 		return

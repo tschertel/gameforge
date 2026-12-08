@@ -221,6 +221,9 @@ func applyTheme(dark bool) {
 	for pattern, value := range options {
 		tcl("option", "add", pattern, value, "interactive")
 	}
+	// Tk keeps its file and folder dialogs after their first use, with the
+	// colors of the theme they were made in: drop them, to be made again.
+	tcl("eval", `foreach w {.__tk_choosedir .__tk_filedialog} {catch {destroy $w}}`)
 	darkTheme = dark
 	resetImages()
 	setTitleBarDark(dark)
