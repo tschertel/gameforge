@@ -115,6 +115,8 @@ import (
 // and leaves out BIOS sets (neogeo, awbios) with a note of their own. An
 // arcade set's Platform is its system even when a file's extension is a
 // console's (esprade showed Intellivision for its .int files).
+// The Discs and ROMs lists check or uncheck every file with a box in the
+// header of the File column, instead of two buttons.
 const appVersion = "2.24.0"
 
 // repoURL is the project's page, with the source code and the releases.

@@ -14,7 +14,7 @@ import (
 // the screen resolution.
 
 var checkImgs struct {
-	on, off, disabled *Img
+	on, off, disabled, some *Img
 }
 
 func checkImage(state int) *Img {
@@ -22,8 +22,11 @@ func checkImage(state int) *Img {
 		checkImgs.on = NewPhoto(Data(checkBoxImage(1)))
 		checkImgs.off = NewPhoto(Data(checkBoxImage(0)))
 		checkImgs.disabled = NewPhoto(Data(checkBoxImage(-1)))
+		checkImgs.some = NewPhoto(Data(checkBoxImage(2)))
 	}
 	switch state {
+	case 2:
+		return checkImgs.some
 	case 1:
 		return checkImgs.on
 	case 0:
@@ -42,10 +45,16 @@ func pixelsPerPoint() float64 {
 func checkBoxSize() int { return max(13, int(math.Round(11*pixelsPerPoint()))) }
 
 // checkBoxImage draws the box for a state: 1 checked, 0 unchecked, -1
-// disabled.
+// disabled, 2 partly checked (the list's header, when only some files are).
 func checkBoxImage(state int) image.Image {
 	size := checkBoxSize()
 	switch state {
+	case 2:
+		accent := color.RGBA{0x00, 0x67, 0xc0, 0xff}
+		img := drawCheckBox(size, accent, accent, false).(*image.RGBA)
+		s := float64(size)
+		line(img, 0.25*s, 0.5*s, 0.75*s, 0.5*s, max(1.5, s/8))
+		return img
 	case 1:
 		accent := color.RGBA{0x00, 0x67, 0xc0, 0xff}
 		return drawCheckBox(size, accent, accent, true)
@@ -64,7 +73,7 @@ func checkBoxImage(state int) image.Image {
 // resetImages drops the drawn images so that they are drawn again in the
 // colors of a new theme.
 func resetImages() {
-	checkImgs.on, checkImgs.off, checkImgs.disabled = nil, nil, nil
+	checkImgs.on, checkImgs.off, checkImgs.disabled, checkImgs.some = nil, nil, nil, nil
 	clear(gameImgs)
 }
 

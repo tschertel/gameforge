@@ -1160,10 +1160,9 @@ var messages = map[string]msg{
 	},
 
 	// Tabs and conversions.
-	"tab.switch":     {"Nintendo Switch", "Nintendo Switch", "Nintendo Switch", "Nintendo Switch", "Nintendo Switch"},
-	"tab.chd":        {"Discs", "Discos", "Discs", "Disques", "Discos"},
-	"btn.select_all": {"Select all", "Marcar tudo", "Alle auswählen", "Tout cocher", "Marcar todo"},
-	"btn.check_chd":  {"Check CHD…", "Verificar CHD…", "CHD prüfen…", "Vérifier un CHD…", "Verificar CHD…"},
+	"tab.switch":    {"Nintendo Switch", "Nintendo Switch", "Nintendo Switch", "Nintendo Switch", "Nintendo Switch"},
+	"tab.chd":       {"Discs", "Discos", "Discs", "Disques", "Discos"},
+	"btn.check_chd": {"Check CHD…", "Verificar CHD…", "CHD prüfen…", "Vérifier un CHD…", "Verificar CHD…"},
 	"list.none_checked": {
 		"None of these files is checked: check the files to work on.",
 		"Nenhum desses arquivos está marcado: marque os arquivos em que a tarefa deve ser feita.",

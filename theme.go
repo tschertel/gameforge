@@ -214,6 +214,9 @@ func applyTheme(dark bool) {
 		tcl("ttk::style", "configure", "TNotebook.Tab", "-padding", "14 6")
 		tcl("ttk::style", "map", "TNotebook.Tab", "-padding", "selected {14 6}")
 	}
+	// The check box in the file list's header goes left of its text, above
+	// those of the rows; themes put a header's image on the right.
+	tcl("eval", `ttk::style layout Heading [string map {"-side right" "-side left"} [ttk::style layout Heading]]`)
 	tcl(".", "configure", "-background", root)
 	for pattern, value := range options {
 		tcl("option", "add", pattern, value, "interactive")

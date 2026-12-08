@@ -275,10 +275,8 @@ func (t *convTab) build(u *ui, tab *TFrameWidget) *TFrameWidget {
 		t.items, t.checked, t.pool = nil, map[string]bool{}, nil
 		t.refresh(u)
 	}))
-	all := actions.TButton(Txt(T("btn.select_all")), Command(func() { t.checkAll(u, true) }))
-	none := actions.TButton(Txt(T("btn.select_none")), Command(func() { t.checkAll(u, false) }))
-	t.buttons = []interface{ Configure(...Opt) *Window }{openDir, addFile, clearBtn, all, none}
-	row := []Widget{openDir, addFile, clearBtn, actions.TSeparator(Orient("vertical")), all, none}
+	t.buttons = []interface{ Configure(...Opt) *Window }{openDir, addFile, clearBtn}
+	row := []Widget{openDir, addFile, clearBtn}
 	if t.conv.extra != nil {
 		row = append(row, actions.TSeparator(Orient("vertical")))
 		for _, w := range t.conv.extra(u, actions) {
@@ -334,7 +332,9 @@ func (t *convTab) build(u *ui, tab *TFrameWidget) *TFrameWidget {
 
 func (t *convTab) buildTree(u *ui, parent *TFrameWidget) *TTreeviewWidget {
 	tv := scrolledTree(parent, Columns("platform detail status"), Selectmode("browse"), Height(12))
-	tv.Heading("#0", Txt(T("list.file")), Anchor("w"))
+	// The file column's header has a check box that checks or unchecks
+	// every file.
+	tv.Heading("#0", Txt(T("list.file")), Anchor("w"), Image(checkImage(0)), Command(func() { t.checkAll(u) }))
 	tv.Heading("platform", Txt(T("list.platform")), Anchor("w"))
 	tv.Heading("detail", Txt(T("list.detail")), Anchor("w"))
 	tv.Heading("status", Txt(T("list.status")), Anchor("w"))
@@ -430,11 +430,39 @@ func (t *convTab) popup(u *ui, id string, x, y int) {
 	Popup(m.Window, x, y, nil)
 }
 
-func (t *convTab) checkAll(u *ui, v bool) {
+// checkAll checks every file, or unchecks them all when they all are.
+func (t *convTab) checkAll(u *ui) {
+	if u.busy {
+		return
+	}
+	v := t.allState() != 1
 	for _, it := range t.items {
 		t.checked[it.path] = v && markable(it)
 	}
 	t.refresh(u)
+}
+
+// allState is the header's check box: 1 when every file that can be is
+// checked, 0 when none is, 2 when some are.
+func (t *convTab) allState() int {
+	on, off := 0, 0
+	for _, it := range t.items {
+		if !markable(it) {
+			continue
+		}
+		if t.checked[it.path] {
+			on++
+		} else {
+			off++
+		}
+	}
+	switch {
+	case on > 0 && off == 0:
+		return 1
+	case on > 0:
+		return 2
+	}
+	return 0
 }
 
 // addAndShow adds files and shows the result.
@@ -530,6 +558,7 @@ func (t *convTab) refresh(u *ui) {
 			}
 		}
 	}
+	t.tree.Heading("#0", Image(checkImage(t.allState())))
 	fitColumns(t.tree)
 	if len(yview) > 0 {
 		tcl(path, "yview", "moveto", yview[0])
