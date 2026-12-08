@@ -260,20 +260,15 @@ var sevenZipConverter = &converter{
 		toolsMenu.AddSeparator()
 		toolsMenu.AddCommand(Lbl(T("smd.convert")), Command(inTab(func(t *convTab) { t.runROMJob(u, smdJob) })))
 		toolsMenu.AddCommand(Lbl(T("hdr.convert")), Command(inTab(func(t *convTab) { t.runROMJob(u, headerJob) })))
+		// Deleting goes last, apart: it is the one tool that removes files.
+		toolsMenu.AddSeparator()
+		toolsMenu.AddCommand(Lbl(T("btn.delete")), Command(inTab(func(t *convTab) { t.deleteChecked(u) })))
 		tools.Configure(Mnu(toolsMenu))
-		setTooltip(tools, T("tools.tip"))
-		del := parent.TButton(Txt(T("btn.delete")), Command(func() {
-			for _, t := range u.tabs {
-				if t.conv.id == "7z" {
-					t.deleteChecked(u)
-				}
-			}
-		}))
-		tip := T("del.tip")
+		delTip := T("del.tip")
 		if usesTrash {
-			tip += "\n\n" + T("del.trash")
+			delTip += " " + T("del.trash")
 		}
-		setTooltip(del, tip)
+		setTooltip(tools, T("tools.tip")+"\n\n"+strings.TrimSuffix(T("btn.delete"), "…")+": "+delTip)
 		dbBtn := parent.TMenubutton(Txt(T("redump.menu")))
 		menu := dbBtn.Menu(Tearoff(false))
 		menu.AddCommand(Lbl(T("nointro.update")), Command(u.updateNoIntro))
@@ -290,7 +285,7 @@ var sevenZipConverter = &converter{
 		setTooltip(dbBtn, T("nointro.menu.tip"))
 		setTooltip(romDB.status, T("nointro.menu.tip"))
 		u.showNoIntroStatus()
-		return []Widget{rename, check, tools, del, parent.TSeparator(Orient("vertical")), dbBtn, romDB.status}
+		return []Widget{rename, check, tools, parent.TSeparator(Orient("vertical")), dbBtn, romDB.status}
 	},
 	options: func(u *ui, parent *TFrameWidget) []Widget {
 		sevenZip.ui = u
