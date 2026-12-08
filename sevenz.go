@@ -556,6 +556,7 @@ func describeROM(it *convItem) {
 			}
 		}
 		n := len(names)
+		it.files = n
 		it.platform = cmp.Or(platformOf(names), it.platform)
 		it.detail = msg("sz.row_7z", n, size)
 		if hasNDS(entries) {
@@ -591,6 +592,7 @@ func describeROM(it *convItem) {
 		}
 	}
 	zr.Close()
+	it.files = len(files)
 	names := make([]string, len(files))
 	for i, zf := range files {
 		names[i] = zf.Name

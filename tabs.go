@@ -98,6 +98,7 @@ type convItem struct {
 	// in a 7z archive); it runs in the background after the file is listed.
 	iconLater func() []byte
 	platform  string
+	files     int // files inside a ZIP or 7z of the ROMs tab
 	detail    fmt.Stringer
 	status    fmt.Stringer
 	tab       *convTab
@@ -477,7 +478,10 @@ func (t *convTab) rowName(u *ui, it *convItem) string {
 // rowPlatform is the Platform column: for an arcade set whose files tell
 // no console, its system from the arcade lists ("Arcade", "Naomi"…).
 func (t *convTab) rowPlatform(u *ui, it *convItem) string {
-	if it.platform == "ZIP" || it.platform == "7z" {
+	// An arcade set's files may have any extension (esprade's include .int
+	// files, which are Intellivision ROMs elsewhere): with several files,
+	// the set's system wins.
+	if it.platform == "ZIP" || it.platform == "7z" || it.files > 1 {
 		if s := t.arcadeSet(u, it); s != nil {
 			return s.System()
 		}

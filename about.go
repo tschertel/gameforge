@@ -112,7 +112,9 @@ import (
 // .neo as a .neo even when it has a set's name.
 // 2.24.0 checks arcade sets (FBNeo, MAME, Naomi, Atomiswave) against
 // RetroAchievements' Arcade list, by their name as RetroAchievements does,
-// and leaves out BIOS sets (neogeo, awbios) with a note of their own.
+// and leaves out BIOS sets (neogeo, awbios) with a note of their own. An
+// arcade set's Platform is its system even when a file's extension is a
+// console's (esprade showed Intellivision for its .int files).
 const appVersion = "2.24.0"
 
 // repoURL is the project's page, with the source code and the releases.
