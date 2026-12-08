@@ -111,7 +111,8 @@ import (
 // BIOS archive that are not the BIOS's, and checks an archive holding a
 // .neo as a .neo even when it has a set's name.
 // 2.24.0 checks arcade sets (FBNeo, MAME, Naomi, Atomiswave) against
-// RetroAchievements' Arcade list, by their name as RetroAchievements does.
+// RetroAchievements' Arcade list, by their name as RetroAchievements does,
+// and leaves out BIOS sets (neogeo, awbios) with a note of their own.
 const appVersion = "2.24.0"
 
 // repoURL is the project's page, with the source code and the releases.

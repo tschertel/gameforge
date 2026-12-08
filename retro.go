@@ -16,6 +16,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
+	"gameforge/internal/arcade"
 	"gameforge/internal/nointro"
 	"gameforge/internal/retroach"
 	"gameforge/internal/sevenzip"
@@ -269,8 +270,20 @@ func (t *convTab) checkRA(u *ui) {
 		r := scanRom(it)
 		console, system := raConsole(r)
 		if set, ok := t.raArcadeSet(u, it, r, console); ok {
+			if set != nil && set.Bios {
+				// A BIOS is not a game: nothing to look up, no list needed.
+				base := filepath.Base(it.path)
+				jobs = append(jobs, raJob{item: it, run: func(context.Context, *retroach.DB) raOutcome {
+					return raSkip(msg("ra.st_bios"), msg("ra.skip_bios", base, set.Title))
+				}})
+				continue
+			}
+			title := ""
+			if set != nil {
+				title = set.Title
+			}
 			jobs = append(jobs, raJob{item: it, console: retroach.Arcade, system: raConsoleName(retroach.Arcade),
-				run: func(ctx context.Context, db *retroach.DB) raOutcome { return raArcade(db, it, set) }})
+				run: func(ctx context.Context, db *retroach.DB) raOutcome { return raArcade(db, it, title) }})
 			continue
 		}
 		if r.files != 1 {
@@ -288,16 +301,15 @@ func (t *convTab) checkRA(u *ui) {
 // RetroAchievements identifies by its name: one with several files, or one
 // named after a set of the downloaded arcade lists, unless it holds a
 // single ROM of a known console or a .neo (a whole Neo Geo game, not a
-// set). The set's title, if the lists know it, helps find the game.
-func (t *convTab) raArcadeSet(u *ui, it *convItem, r romFile, console int) (title string, ok bool) {
+// set). The set is the lists' one, nil if they do not know the name.
+func (t *convTab) raArcadeSet(u *ui, it *convItem, r romFile, console int) (*arcade.Set, bool) {
 	if !isArchive(it.path) || r.err != nil || r.files == 0 || r.files == 1 && (console != 0 || r.ext() == ".neo") {
-		return "", false
+		return nil, false
 	}
-	s := t.arcadeSet(u, it)
-	if s != nil {
-		return s.Title, true
+	if s := t.arcadeSet(u, it); s != nil {
+		return s, true
 	}
-	return "", r.files > 1
+	return nil, r.files > 1
 }
 
 // raArcade checks an arcade set by its name.

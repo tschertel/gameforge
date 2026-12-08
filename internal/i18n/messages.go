@@ -3336,11 +3336,11 @@ var messages = map[string]msg{
 		"✓ %s: %s, reconocido, pero aún sin logros (%s)",
 	},
 	"ra.unknown": {
-		"✗ %s: this version is not recognized by RetroAchievements (%s, hash %s); another revision or region of the game may be",
-		"✗ %s: esta versão não é reconhecida pelo RetroAchievements (%s, hash %s); outra revisão ou região do jogo pode ser",
-		"✗ %s: diese Version erkennt RetroAchievements nicht (%s, Hash %s); eine andere Revision oder Region des Spiels vielleicht schon",
-		"✗ %s : cette version n'est pas reconnue par RetroAchievements (%s, hash %s) ; une autre révision ou région du jeu peut l'être",
-		"✗ %s: esta versión no la reconoce RetroAchievements (%s, hash %s); otra revisión o región del juego puede que sí",
+		"✗ %s: this version is not recognized by RetroAchievements (%s, hash %s); another revision or region of the game may be recognized.",
+		"✗ %s: esta versão não é reconhecida pelo RetroAchievements (%s, hash %s); talvez outra revisão ou região do jogo seja reconhecida.",
+		"✗ %s: diese Version erkennt RetroAchievements nicht (%s, Hash %s); eine andere Revision oder Region des Spiels wird vielleicht erkannt.",
+		"✗ %s : cette version n'est pas reconnue par RetroAchievements (%s, hash %s) ; une autre révision ou région du jeu l'est peut-être.",
+		"✗ %s: esta versión no la reconoce RetroAchievements (%s, hash %s); quizá otra revisión o región del juego sí la reconozca.",
 	},
 	"ra.st_other": {
 		"✗ RA: only another version is supported",
@@ -3411,6 +3411,14 @@ var messages = map[string]msg{
 		"✗ Der Bericht für %s konnte nicht gespeichert werden: %v",
 		"✗ Impossible d'enregistrer le rapport pour %s : %v",
 		"✗ No se pudo guardar el informe de %s: %v",
+	},
+	"ra.st_bios": {"– RA: BIOS, not a game", "– RA: BIOS, não é um jogo", "– RA: BIOS, kein Spiel", "– RA : BIOS, pas un jeu", "– RA: BIOS, no es un juego"},
+	"ra.skip_bios": {
+		"    %s: BIOS (%s), used by the games; BIOS have no achievements, not checked",
+		"    %s: BIOS (%s), usado pelos jogos; BIOS não têm achievements, não verificado",
+		"    %s: BIOS (%s), von den Spielen genutzt; BIOS haben keine Erfolge, nicht geprüft",
+		"    %s : BIOS (%s), utilisé par les jeux ; les BIOS n'ont pas de succès, non vérifié",
+		"    %s: BIOS (%s), usada por los juegos; las BIOS no tienen logros, no verificado",
 	},
 	"ra.skip_set": {
 		"    %s: %d files inside, not checked (RetroAchievements identifies arcade games by name)",
