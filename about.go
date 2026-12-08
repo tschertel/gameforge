@@ -118,7 +118,9 @@ import (
 // The Discs and ROMs lists check or uncheck every file with a box in the
 // header of the File column, instead of two buttons. Switching the theme
 // makes the file and folder dialogs again in its colors. The ROMs tab's
-// Delete checked… moved into the Tools menu.
+// Delete checked… moved into the Tools menu. The Discs tab can delete the
+// original images (CUE and GDI with their tracks) after a verified
+// conversion, as the ROMs tab does.
 const appVersion = "2.24.0"
 
 // repoURL is the project's page, with the source code and the releases.

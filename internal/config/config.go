@@ -63,6 +63,9 @@ type Config struct {
 	// SevenZipDelete removes the original files after their 7z archive is
 	// written and verified.
 	SevenZipDelete bool `json:"sevenzip_delete,omitempty"`
+	// DiscDelete removes the original images after the Discs tab's
+	// conversion is written and verified.
+	DiscDelete bool `json:"disc_delete,omitempty"`
 	// SevenZipJobs is how many files the 7z tab compresses at a time (0: 1).
 	SevenZipJobs int `json:"sevenzip_jobs,omitempty"`
 	// ROMArchive is what the ROMs tab writes: "zip" for ZIP, else 7z.

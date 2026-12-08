@@ -1722,6 +1722,20 @@ var messages = map[string]msg{
 		"Après l'écriture, chaque archive est toujours relue et comparé à l'original (même si « Vérifier après l'écriture » est désactivé) ; l'original n'est supprimé qu'ensuite. Si la vérification échoue, l'original reste.",
 		"Después de grabar cada archivo comprimido, la app siempre lo relee y lo compara con el original (aunque \"Verificar después de escribir\" esté desactivado); solo entonces se elimina el original. Si la verificación falla, el original se queda.",
 	},
+	"disc.delete.tip": {
+		"After each conversion, the new file is always verified (even with \"Verify after writing\" off); only then are the originals removed: the image and, for CUE and GDI, every track file it names. If the conversion or the check fails, the originals stay. Extracting never removes anything.",
+		"Depois de cada conversão, o arquivo novo é sempre verificado (mesmo com \"Verificar após gravar\" desligado); só então os originais são removidos: a imagem e, no caso de CUE e GDI, todos os arquivos de trilha que ela cita. Se a conversão ou a verificação falhar, os originais ficam. Extrair nunca remove nada.",
+		"Nach jeder Umwandlung wird die neue Datei immer geprüft (auch wenn \"Nach dem Schreiben prüfen\" aus ist); erst dann werden die Originale entfernt: das Abbild und bei CUE und GDI jede darin genannte Spurdatei. Schlägt die Umwandlung oder die Prüfung fehl, bleiben die Originale. Beim Entpacken wird nie etwas entfernt.",
+		"Après chaque conversion, le nouveau fichier est toujours vérifié (même si « Vérifier après l'écriture » est désactivé) ; les originaux ne sont supprimés qu'ensuite : l'image et, pour CUE et GDI, chaque fichier de piste qu'elle cite. Si la conversion ou la vérification échoue, les originaux restent. L'extraction ne supprime jamais rien.",
+		"Después de cada conversión, el archivo nuevo siempre se verifica (aunque \"Verificar después de escribir\" esté desactivado); solo entonces se eliminan los originales: la imagen y, en CUE y GDI, cada archivo de pista que nombra. Si la conversión o la verificación falla, los originales se quedan. Extraer nunca elimina nada.",
+	},
+	"disc.delete_error": {
+		"    ✗ Could not remove the original %s (the converted file is fine): %v",
+		"    ✗ Não foi possível remover o original %s (o arquivo convertido está certo): %v",
+		"    ✗ Original %s konnte nicht entfernt werden (die umgewandelte Datei ist in Ordnung): %v",
+		"    ✗ Impossible de supprimer l'original %s (le fichier converti est correct) : %v",
+		"    ✗ No se pudo eliminar el original %s (el archivo convertido está bien): %v",
+	},
 	"sz.delete.trash": {
 		"The originals go to the Recycle Bin (on drives without one, such as some USB and network drives, Windows deletes them).",
 		"Os originais vão para a Lixeira (em unidades sem Lixeira, como alguns pendrives e unidades de rede, o Windows os apaga).",

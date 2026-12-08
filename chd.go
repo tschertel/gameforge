@@ -80,7 +80,25 @@ var chdConverter = &converter{
 		}
 		return discStem(it.path) + ext
 	},
-	run: convertDisc,
+	run: func(ctx context.Context, u *ui, it *convItem, out string, verify bool,
+		progress func(bool, int64, int64)) (int64, int64, error) {
+		del := u.cfg.DiscDelete
+		sources := discSources(it) // read before: a CUE sheet goes with its tracks
+		// Never remove an original without checking what was written.
+		in, outSize, err := convertDisc(ctx, u, it, out, verify || del, progress)
+		if err != nil || !del {
+			return in, outSize, err
+		}
+		// A failure here keeps the new file: it is complete and verified.
+		for _, p := range sources {
+			if err := removeFile(p); err != nil {
+				u.logf("disc.delete_error", filepath.Base(p), err)
+			} else {
+				u.logf("sz.deleted", filepath.Base(p))
+			}
+		}
+		return in, outSize, nil
+	},
 	extra: func(u *ui, parent *TFrameWidget) []Widget {
 		rename := parent.TButton(Txt(T("btn.rename")), Command(func() {
 			for _, t := range u.tabs {
@@ -146,6 +164,16 @@ var chdConverter = &converter{
 			u.saveConfig()
 		}))
 		setTooltip(m3u, T("opt.m3u.tip"))
+		dv := Variable(tclBool(u.cfg.DiscDelete))
+		del := parent.TCheckbutton(Txt(T("sz.delete")), dv, Command(func() {
+			u.cfg.DiscDelete = dv.Get() == "1"
+			u.saveConfig()
+		}))
+		delTip := T("disc.delete.tip")
+		if usesTrash {
+			delTip += "\n\n" + T("sz.delete.trash")
+		}
+		setTooltip(del, delTip)
 		isoTarget = u.cfg.IsoFormat
 		iv := Variable(map[string]string{"": "chd", "cso": "cso", "zso": "zso"}[isoTarget])
 		set := func() {
@@ -170,7 +198,7 @@ var chdConverter = &converter{
 		setTooltip(toCHD, T("opt.iso_chd.tip"))
 		setTooltip(cso, T("opt.ciso_cso.tip"))
 		setTooltip(zso, T("opt.ciso_zso.tip"))
-		return []Widget{m3u, label, toCHD, cso, zso}
+		return []Widget{m3u, del, label, toCHD, cso, zso}
 	},
 	options2: rvzOptions,
 	menu: func(u *ui, t *convTab, it *convItem) []menuEntry {
@@ -236,6 +264,43 @@ var chdConverter = &converter{
 			}
 		}
 	},
+}
+
+// discSources lists the files a disc image is read from, which "delete
+// the originals" removes: a CUE or GDI sheet and its track files (as
+// name.ecm when only that is there), the parts of a split WBFS image, or
+// the one file.
+func discSources(it *convItem) []string {
+	files := []string{it.path}
+	seen := map[string]bool{strings.ToLower(it.path): true}
+	add := func(p string) {
+		if _, err := os.Stat(p); err != nil {
+			if _, err := os.Stat(p + ".ecm"); err != nil {
+				return
+			}
+			p += ".ecm"
+		}
+		if k := strings.ToLower(p); !seen[k] {
+			seen[k] = true
+			files = append(files, p)
+		}
+	}
+	switch {
+	case it.kind == "archive":
+	case hasExt(it.path, chd.ImageExts):
+		tracks, _ := chd.ParseImage(it.path)
+		for _, t := range tracks {
+			if t.File != "" {
+				add(t.File)
+			}
+		}
+	case isWBFS(it.path):
+		stem := strings.TrimSuffix(it.path, filepath.Ext(it.path))
+		for n := 1; n <= 9; n++ {
+			add(stem + ".wbf" + strconv.Itoa(n))
+		}
+	}
+	return files
 }
 
 // extractExt is the extension, without the dot, of the image a CHD is

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"gameforge/internal/chd"
+	"gameforge/internal/config"
 	"gameforge/internal/i18n"
 	"gameforge/internal/sevenzip"
 )
@@ -101,7 +102,7 @@ func TestDiscArchives(t *testing.T) {
 		t.Error("a ZIP of a ROM is listed in the Discs tab")
 	}
 
-	u := &ui{}
+	u := &ui{cfg: &config.Config{}}
 	for _, p := range []string{zipPath, szPath} {
 		if !chdConverter.accept(p) {
 			t.Fatalf("%s is not listed", filepath.Base(p))

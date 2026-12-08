@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"gameforge/internal/chd"
+	"gameforge/internal/config"
 	"gameforge/internal/i18n"
 )
 
@@ -39,7 +40,7 @@ func TestExtractCHD(t *testing.T) {
 		}
 	}
 
-	u := &ui{}
+	u := &ui{cfg: &config.Config{}}
 	it := &convItem{path: cd, mode: "cue"}
 	describeDisc(it)
 	if got := back.outName(it); got != "cd.cue" {
@@ -77,7 +78,7 @@ func TestDiscsCSO(t *testing.T) {
 	iso := bytes.Repeat([]byte("GameForge CSO "), 2048*300/14+1)[:2048*300]
 	in := filepath.Join(dir, "game.iso")
 	os.WriteFile(in, iso, 0o644)
-	u, back := &ui{}, chdConverter.back
+	u, back := &ui{cfg: &config.Config{}}, chdConverter.back
 	for _, target := range []string{"cso", "zso"} {
 		isoTarget = target
 		src := &convItem{path: in}
