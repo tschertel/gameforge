@@ -74,3 +74,26 @@ func TestRACheck(t *testing.T) {
 		}
 	}
 }
+
+// TestRAArcade checks an arcade set by its name, as RetroAchievements
+// identifies arcade games, without reading the files inside.
+func TestRAArcade(t *testing.T) {
+	// The MD5 of the set's name, as md5sum prints it for "punisher".
+	if h := retroach.ArcadeHash("punisher"); h != "1a52ed76f4df2f621e235c36a97deed3" {
+		t.Fatalf("hash %q", h)
+	}
+	db := retroach.New(map[int]*retroach.List{
+		retroach.Arcade: {Games: []retroach.Game{{ID: 18353, Title: "The Punisher", Achievements: 30, Hashes: []string{retroach.ArcadeHash("punisher")}}}},
+	})
+	if o := raArcade(db, &convItem{path: "/x/punisher.zip"}, "The Punisher (World 930422)"); !o.ok || !strings.Contains(o.status.String(), "The Punisher") {
+		t.Errorf("punisher: %v (%v)", o.status, o.line)
+	}
+	// Another set of the same game links to the hashes RetroAchievements
+	// accepts; a list without the game says so.
+	if o := raArcade(db, &convItem{path: "/x/punisherj.zip"}, "The Punisher"); o.ok || !o.other {
+		t.Errorf("punisherj: %v (%v)", o.status, o.line)
+	}
+	if o := raArcade(retroach.New(nil), &convItem{path: "/x/punisher.zip"}, ""); o.ok || !strings.Contains(o.status.String(), "–") {
+		t.Errorf("no list: %v", o.status)
+	}
+}

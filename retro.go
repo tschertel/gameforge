@@ -268,6 +268,11 @@ func (t *convTab) checkRA(u *ui) {
 	for _, it := range items {
 		r := scanRom(it)
 		console, system := raConsole(r)
+		if set, ok := t.raArcadeSet(u, it, r, console); ok {
+			jobs = append(jobs, raJob{item: it, console: retroach.Arcade, system: raConsoleName(retroach.Arcade),
+				run: func(ctx context.Context, db *retroach.DB) raOutcome { return raArcade(db, it, set) }})
+			continue
+		}
 		if r.files != 1 {
 			console = 0 // not looked up: no list needed
 		}
@@ -277,6 +282,37 @@ func (t *convTab) checkRA(u *ui) {
 			}})
 	}
 	u.startRA(jobs)
+}
+
+// raArcadeSet tells whether a ZIP or 7z is an arcade set, which
+// RetroAchievements identifies by its name: one with several files, or one
+// named after a set of the downloaded arcade lists, unless it holds a
+// single ROM of a known console or a .neo (a whole Neo Geo game, not a
+// set). The set's title, if the lists know it, helps find the game.
+func (t *convTab) raArcadeSet(u *ui, it *convItem, r romFile, console int) (title string, ok bool) {
+	if !isArchive(it.path) || r.err != nil || r.files == 0 || r.files == 1 && (console != 0 || r.ext() == ".neo") {
+		return "", false
+	}
+	s := t.arcadeSet(u, it)
+	if s != nil {
+		return s.Title, true
+	}
+	return "", r.files > 1
+}
+
+// raArcade checks an arcade set by its name.
+func raArcade(db *retroach.DB, it *convItem, title string) raOutcome {
+	base := filepath.Base(it.path)
+	name := strings.TrimSuffix(base, filepath.Ext(base))
+	system := raConsoleName(retroach.Arcade)
+	if !db.Has(retroach.Arcade) {
+		return raSkip(msg("ra.st_nolist"), msg("ra.skip_nolist", base, system))
+	}
+	names := []string{name}
+	if title != "" {
+		names = append(names, title)
+	}
+	return raResult(db, retroach.Arcade, system, base, retroach.ArcadeHash(name), names...)
 }
 
 // checkRADiscs does the same for the checked disc images of the Discs tab.

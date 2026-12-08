@@ -35,6 +35,7 @@ const (
 	PokemonMini   = 24
 	Atari2600     = 25
 	VirtualBoy    = 28
+	Arcade        = 27
 	SG1000        = 33
 	ColecoVision  = 44
 	Intellivision = 45
@@ -58,6 +59,15 @@ var Consoles = map[string]int{
 	"Lynx": Lynx, "Atari 2600": Atari2600, "Atari 5200": Atari5200,
 	"Atari 7800": Atari7800, "Jaguar": Jaguar,
 	"ColecoVision": ColecoVision, "Intellivision": Intellivision, "Vectrex": Vectrex,
+	"Arcade": Arcade,
+}
+
+// ArcadeHash is how RetroAchievements identifies an arcade game: by the
+// set's name, the file name without its extension (as rcheevos does),
+// not by the files inside.
+func ArcadeHash(set string) string {
+	sum := md5.Sum([]byte(set))
+	return hex.EncodeToString(sum[:])
 }
 
 // Related lists other consoles whose lists may hold a game, e.g. a Game

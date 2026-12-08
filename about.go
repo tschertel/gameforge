@@ -110,7 +110,9 @@ import (
 // takes a game's own files from the BIOS archive, lists the files of a
 // BIOS archive that are not the BIOS's, and checks an archive holding a
 // .neo as a .neo even when it has a set's name.
-const appVersion = "2.23.9"
+// 2.24.0 checks arcade sets (FBNeo, MAME, Naomi, Atomiswave) against
+// RetroAchievements' Arcade list, by their name as RetroAchievements does.
+const appVersion = "2.24.0"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = "https://github.com/tschertel/gameforge"
