@@ -117,8 +117,7 @@ import (
 // console's (esprade showed Intellivision for its .int files).
 // The Discs and ROMs lists check or uncheck every file with a box in the
 // header of the File column, instead of two buttons. Switching the theme
-// makes the file and folder dialogs again in its colors, and on Windows
-// the frame of the menus follows it.
+// makes the file and folder dialogs again in its colors.
 const appVersion = "2.24.0"
 
 // repoURL is the project's page, with the source code and the releases.
