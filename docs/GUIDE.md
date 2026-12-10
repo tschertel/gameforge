@@ -51,7 +51,7 @@ Without compression, the app writes a plain `.nsp`, just repacking the files.
 
 ### Decompress NSZ → NSP
 
-`.nsz` files can be added to the list too. With **Compress to NSZ** off, their NCZs are decompressed and the result is a plain `.nsp` with the original NCAs **byte for byte** (each NCA is named after its hash, and **Verify after writing** checks it). To just convert an NSZ, add the file, turn compression off and click **Merge selected**. Delta fragments that the NSZ dropped stay out (they are not needed to play). **Apply update to the base game** does not read NSZ yet: decompress first.
+`.nsz` files can be added to the list too. With **Compress to NSZ** off, their NCZs are decompressed and the result is a plain `.nsp` with the original NCAs **byte for byte** (each NCA is named after its hash, and **Verify after writing** checks it). To just convert an NSZ, add the file, turn compression off and click **Decompress selected**. Delta fragments that the NSZ dropped stay out (they are not needed to play). **Apply update to the base game** does not read NSZ yet: decompress first.
 
 ### XCI (cartridge image)
 
@@ -204,7 +204,7 @@ The steps below are for the **Nintendo Switch** tab; the other tabs work the sam
 1. Put `prod.keys` in the `keys/` folder (next to the executable). It is loaded automatically; the app also looks for the last file used, `prod.keys` next to the executable and `~/.switch/prod.keys`. Or click **Browse…**.
 2. Click **Open folder…** (or, on Windows, drop a folder on the window). Opening a folder **replaces** the current list and clears the log; with **Include subfolders** its subfolders are read too. In the folder dialog, just select the folder and click OK (no need to go into it). Use **Add files…** (or drop files, on Windows) to add single files without clearing the list. `.nsp`, `.nsz` and `.xci` files are read (other dropped formats go to their own tabs).
 3. The list shows each game with all its files (base, updates, DLCs). With `prod.keys`, the game's name and icon, the readable version (for example, `1.0.8 (v524288)`) and the minimum firmware required come from the NSP itself; the name is also used for the output file. The base, the newest update and the newest version of each DLC come checked; click the checkbox (or select the row and press space) to check or uncheck. The game's checkbox checks/unchecks all its files. **Select defaults** and **Unselect all** help with long lists. Files with exactly the same contents as another (for example, the same update downloaded twice, or an NSP and its compressed NSZ) are grayed out as "identical copy of …" and not checked.
-4. Check the output folder (it becomes the folder you opened; change it if you like, or empty it to write next to each game's first file) and click **Merge selected**. One file (`.nsz` or `.nsp`) is written per game with checked files.
+4. Check the output folder (it becomes the folder you opened; change it if you like, or empty it to write next to each game's first file) and click **Merge selected**. One file (`.nsz` or `.nsp`) is written per game with checked files. The button is named after what it does: with only one file checked per game there is nothing to merge, and it reads **Compress selected** with **Compress to NSZ** on (to compress games that are already merged), or **Decompress selected** for `.nsz` files with compression off.
 
 While writing and verifying, the status line shows the progress, the speed and the time left (estimated from the speed so far, after the first few seconds).
 

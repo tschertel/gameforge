@@ -10,7 +10,7 @@
 
 ![The Nintendo Switch tab](docs/images/en/switch.png)
 
-Current version: **2.24.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
+Current version: **2.24.1**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
 > **New in 2.24: RetroAchievements for arcade.** The ROMs tab checks your FBNeo, MAME, NAOMI and Atomiswave sets against RetroAchievements' Arcade list, as it does for consoles. The Discs tab can delete the original images (CUE/BIN, GDI, ISO…) after a verified conversion, as the ROMs tab does after compressing.
 

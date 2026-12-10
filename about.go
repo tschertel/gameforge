@@ -121,7 +121,9 @@ import (
 // Delete checked… moved into the Tools menu. The Discs tab can delete the
 // original images (CUE and GDI with their tracks) after a verified
 // conversion, as the ROMs tab does.
-const appVersion = "2.24.0"
+// 2.24.1 names the Switch tab's run button after what it does: Compress
+// selected or Decompress selected when one file per game is checked.
+const appVersion = "2.24.1"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = "https://github.com/tschertel/gameforge"

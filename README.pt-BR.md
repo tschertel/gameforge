@@ -10,7 +10,7 @@
 
 ![A aba Nintendo Switch](docs/images/pt-BR/switch.png)
 
-Versão atual: **2.24.0**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
+Versão atual: **2.24.1**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
 
 > **Novo na 2.24: RetroAchievements para arcade.** A aba ROMs verifica os seus sets de FBNeo, MAME, NAOMI e Atomiswave na lista de Arcade do RetroAchievements, como já faz com os consoles. A aba Discos pode apagar as imagens originais (CUE/BIN, GDI, ISO…) depois de uma conversão verificada, como a aba ROMs faz depois de comprimir.
 

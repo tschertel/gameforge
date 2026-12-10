@@ -968,6 +968,7 @@ func (u *ui) buildCompressionOptions(parent *TFrameWidget) {
 		u.cfg.Format = map[bool]string{true: "nsz", false: "nsp"}[u.compressVar.Get() == "1"]
 		u.saveConfig()
 		u.updateCompressionOptions()
+		u.updateSummary()
 	}))
 
 	var options []string
@@ -1497,7 +1498,28 @@ func (u *ui) updateSummary() {
 		total += merge.TotalSize(merge.Plan(l))
 	}
 	u.summary.Configure(Txt(T("summary", len(u.nsps), len(u.games), files, len(sel), humanSize(total))))
+	u.mergeBtn.Configure(Txt(T(mergeLabel(sel, u.compressing()))))
 	enable(u.mergeBtn, len(sel) > 0 && !u.busy)
+}
+
+// mergeLabel names the run button after what it does with the selection:
+// it merges when a game has several files checked; with one file per game
+// it only compresses to NSZ, or decompresses NSZ files to NSP.
+func mergeLabel(sel map[*merge.Game][]*merge.NSP, compress bool) string {
+	allNSZ := len(sel) > 0
+	for _, files := range sel {
+		if len(files) > 1 {
+			return "btn.merge"
+		}
+		allNSZ = allNSZ && hasExt(files[0].Path, []string{".nsz"})
+	}
+	switch {
+	case len(sel) > 0 && compress:
+		return "btn.compress_sel"
+	case allNSZ:
+		return "btn.decompress_sel"
+	}
+	return "btn.merge"
 }
 
 func (u *ui) setBusy(b bool) {

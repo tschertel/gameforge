@@ -33,6 +33,20 @@ var messages = map[string]msg{
 		"Marcar predeterminados",
 	},
 	"btn.select_none": {"Unselect all", "Desmarcar tudo", "Alle abwählen", "Tout désélectionner", "Desmarcar todo"},
+	"btn.compress_sel": {
+		"Compress selected",
+		"Comprimir selecionados",
+		"Auswahl komprimieren",
+		"Compresser la sélection",
+		"Comprimir seleccionados",
+	},
+	"btn.decompress_sel": {
+		"Decompress selected",
+		"Descomprimir selecionados",
+		"Auswahl dekomprimieren",
+		"Décompresser la sélection",
+		"Descomprimir seleccionados",
+	},
 	"btn.merge": {
 		"Merge selected",
 		"Mesclar selecionados",
