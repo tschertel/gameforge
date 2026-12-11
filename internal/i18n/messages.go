@@ -25,14 +25,6 @@ var messages = map[string]msg{
 	"btn.clear":       {"Clear list", "Limpar lista", "Liste leeren", "Vider la liste", "Vaciar lista"},
 	"list.file":       {"File", "Arquivo", "Datei", "Fichier", "Archivo"},
 	"list.detail":     {"Details", "Detalhes", "Details", "Détails", "Detalles"},
-	"btn.select_default": {
-		"Select defaults",
-		"Marcar padrão",
-		"Standard auswählen",
-		"Sélection par défaut",
-		"Marcar predeterminados",
-	},
-	"btn.select_none": {"Unselect all", "Desmarcar tudo", "Alle abwählen", "Tout désélectionner", "Desmarcar todo"},
 	"btn.compress_sel": {
 		"Compress selected",
 		"Comprimir selecionados",

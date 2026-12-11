@@ -502,14 +502,6 @@ func (u *ui) buildSwitchTab(tab *TFrameWidget) *TFrameWidget {
 		}
 	}))
 	clearBtn := actions.TButton(Txt(T("btn.clear")), Command(u.clearList))
-	selDefault := actions.TButton(Txt(T("btn.select_default")), Command(func() { u.resetChecks(); u.refreshList() }))
-	selNone := actions.TButton(Txt(T("btn.select_none")), Command(func() {
-		// Explicitly false: files missing from u.checked get the default.
-		for _, n := range u.nsps {
-			u.checked[n.Path] = false
-		}
-		u.refreshList()
-	}))
 	// Check backups: files chosen in a dialog, or those checked in the list.
 	u.checkBtn = actions.TMenubutton(Txt(T("btn.check")))
 	checkBtn := u.checkBtn
@@ -542,9 +534,8 @@ func (u *ui) buildSwitchTab(tab *TFrameWidget) *TFrameWidget {
 	u.showDBStatus()
 	renameBtn := actions.TButton(Txt(T("btn.rename")), Command(u.renameFiles))
 	setTooltip(renameBtn, T("btn.rename.tip"))
-	gridRow(openDir, addFile, clearBtn, actions.TSeparator(Orient("vertical")), selDefault, selNone,
-		actions.TSeparator(Orient("vertical")), checkBtn, renameBtn, actions.TSeparator(Orient("vertical")), u.onlineBtn, u.dbStatus)
-	u.addButtons = []*TButtonWidget{openDir, addFile, clearBtn, keysBtn, selDefault, selNone, renameBtn}
+	gridRow(openDir, addFile, clearBtn, actions.TSeparator(Orient("vertical")), checkBtn, renameBtn, actions.TSeparator(Orient("vertical")), u.onlineBtn, u.dbStatus)
+	u.addButtons = []*TButtonWidget{openDir, addFile, clearBtn, keysBtn, renameBtn}
 
 	listFrame := tab.TFrame()
 	Grid(listFrame, Row(3), Column(0), Sticky("news"), pad)
@@ -700,7 +691,7 @@ func (u *ui) buildTree(parent *TFrameWidget) *TTreeviewWidget {
 	tv := scrolledTree(parent, Columns("detail"), Selectmode("browse"), Height(12))
 
 	setRowHeight()
-	tv.Heading("#0", Txt(T("list.file")), Anchor("w"))
+	tv.Heading("#0", Txt(T("list.file")), Anchor("w"), Image(checkImage(0)), Command(u.checkAll))
 	tv.Heading("detail", Txt(T("list.detail")), Anchor("w"))
 	widths := []int{460, 620}
 	if len(u.cfg.Columns) == 2 && u.cfg.Columns[0] > 20 && u.cfg.Columns[1] > 20 {
@@ -773,6 +764,46 @@ func (u *ui) toggle(item string) {
 	u.refreshList()
 	u.tree.Focus(item)
 	u.tree.Selection("set", item)
+}
+
+// checkAll is the header's check box: with nothing checked it checks the
+// default selection (the base, the newest update and DLCs), else it
+// unchecks every file.
+func (u *ui) checkAll() {
+	if u.busy {
+		return
+	}
+	if u.allState() == 0 {
+		u.resetChecks()
+	} else {
+		// Explicitly false: files missing from u.checked get the default.
+		for _, n := range u.nsps {
+			u.checked[n.Path] = false
+		}
+	}
+	u.refreshList()
+}
+
+// allState is the header's check box: 1 when every file of a known game is
+// checked, 0 when none is, 2 when some are.
+func (u *ui) allState() int {
+	on, off := 0, 0
+	for _, g := range u.games {
+		for _, n := range g.Files() {
+			if u.checked[n.Path] {
+				on++
+			} else {
+				off++
+			}
+		}
+	}
+	switch {
+	case on > 0 && off == 0:
+		return 1
+	case on > 0:
+		return 2
+	}
+	return 0
 }
 
 func (u *ui) allChecked(g *merge.Game) bool {
@@ -1460,6 +1491,7 @@ func (u *ui) fillTree() {
 				Values(tclList([]string{describeFile(r.game, r.nsp)})), Tags(tclList(tags)))
 		}
 	}
+	u.tree.Heading("#0", Image(checkImage(u.allState())))
 	fitColumns(u.tree)
 	if len(yview) > 0 {
 		tcl("update", "idletasks")
