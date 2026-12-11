@@ -2,6 +2,12 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.24.1] - 2026-12-11
+
+### Changed
+- The Switch tab's run button is named after what it will do: **Merge selected** when a game has more than one file checked, **Compress selected** when every checked game is a single file and compression to NSZ is on, and **Decompress selected** when every checked game is a single `.nsz`.
+- The Switch list checks and unchecks files with a box in the header of the File column, as the other tabs do; it replaces **Select defaults** and **Unselect all**. With nothing checked, it brings back the default selection (the base, the newest update and the newest version of each DLC); otherwise it unchecks every file. It shows a dash when only some files are checked.
+
 ## [2.24.0] - 2026-12-08
 
 ### Added
@@ -390,6 +396,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.24.1]: https://github.com/tschertel/gameforge/releases/tag/v2.24.1
 [2.24.0]: https://github.com/tschertel/gameforge/releases/tag/v2.24.0
 [2.23.9]: https://github.com/tschertel/gameforge/releases/tag/v2.23.9
 [2.23.8]: https://github.com/tschertel/gameforge/releases/tag/v2.23.8
