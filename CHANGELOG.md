@@ -2,6 +2,11 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.24.2] - 2026-12-13
+
+### Fixed
+- The check for a new version runs at the first start of each day (or week, or month), counted in calendar days. Before, it waited 24 hours from the last check, so a check made in the afternoon held back the next morning's. The look for old lists follows the same days.
+
 ## [2.24.1] - 2026-12-11
 
 ### Changed
@@ -396,6 +401,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.24.2]: https://github.com/tschertel/gameforge/releases/tag/v2.24.2
 [2.24.1]: https://github.com/tschertel/gameforge/releases/tag/v2.24.1
 [2.24.0]: https://github.com/tschertel/gameforge/releases/tag/v2.24.0
 [2.23.9]: https://github.com/tschertel/gameforge/releases/tag/v2.23.9
