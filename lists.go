@@ -78,11 +78,11 @@ func (u *ui) oldLists() []oldList {
 // listsOn tells whether the app asks about old lists.
 func (u *ui) listsOn() bool { return u.cfg.ListsCheck != nil && *u.cfg.ListsCheck }
 
-// listsEvery is how often the app looks for old lists: as often as it is
-// set to check for new versions, even with that check off.
-func (u *ui) listsEvery() time.Duration {
+// listsEvery is how many days apart the app looks for old lists: as often
+// as it is set to check for new versions, even with that check off.
+func (u *ui) listsEvery() int {
 	i := slices.IndexFunc(updateIntervals, func(v updateInterval) bool { return v.id == u.cfg.UpdateEvery })
-	return updateIntervals[max(i, 0)].every
+	return updateIntervals[max(i, 0)].days
 }
 
 // askListsCheck asks once whether to look for old lists at startup.
@@ -98,7 +98,7 @@ func (u *ui) askListsCheck() {
 // old, if the user wants to be asked and the last question was asked long
 // enough ago.
 func (u *ui) checkLists() {
-	if u.busy || !u.listsOn() || time.Since(u.cfg.ListsChecked) < u.listsEvery() {
+	if u.busy || !u.listsOn() || !dueAfter(u.cfg.ListsChecked, time.Now(), u.listsEvery()) {
 		return
 	}
 	lists := u.oldLists()

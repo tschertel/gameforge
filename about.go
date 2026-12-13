@@ -124,8 +124,10 @@ import (
 // 2.24.1 names the Switch tab's run button after what it does: Compress
 // selected or Decompress selected when one file per game is checked. Its
 // list has the box in the File column's header too, in place of the Select
-// defaults and Unselect all buttons.
-const appVersion = "2.24.1"
+// defaults and Unselect all buttons. 2.24.2 checks for a new version at
+// the first start of each day (week, month), not 24 hours after the last
+// check; the look for old lists follows the same days.
+const appVersion = "2.24.2"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = "https://github.com/tschertel/gameforge"

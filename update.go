@@ -41,17 +41,25 @@ func updateQuestion(c *config.Config) string {
 func updateDetail(key string) string { return T(key, appVersion, runtime.GOOS, runtime.GOARCH) }
 
 type updateInterval struct {
-	id    string
-	every time.Duration
-	key   string
+	id   string
+	days int
+	key  string
 }
 
 // updateIntervals are the choices of how often the check runs, as kept in
 // the settings, with their message keys.
 var updateIntervals = []updateInterval{
-	{"daily", 24 * time.Hour, "upd.daily"},
-	{"weekly", 7 * 24 * time.Hour, "upd.weekly"},
-	{"monthly", 30 * 24 * time.Hour, "upd.monthly"},
+	{"daily", 1, "upd.daily"},
+	{"weekly", 7, "upd.weekly"},
+	{"monthly", 30, "upd.monthly"},
+}
+
+// dueAfter tells whether, at now, days calendar days have begun since last:
+// a daily check runs at the first start of each day, whatever the hour of
+// the last one.
+func dueAfter(last, now time.Time, days int) bool {
+	y, m, d := last.In(now.Location()).Date()
+	return !now.Before(time.Date(y, m, d+days, 0, 0, 0, 0, now.Location()))
 }
 
 // updateChoice is the position of the current setting in the About
@@ -80,9 +88,9 @@ func (u *ui) setUpdateChoice(i int) {
 	u.checkUpdate()
 }
 
-// updateEvery is how often the check runs.
-func (u *ui) updateEvery() time.Duration {
-	return updateIntervals[max(u.updateChoice(), 1)-1].every
+// updateEvery is how many days apart the checks run.
+func (u *ui) updateEvery() int {
+	return updateIntervals[max(u.updateChoice(), 1)-1].days
 }
 
 // startUpdateCheck asks the first time whether to check for new versions,
@@ -104,10 +112,10 @@ func (u *ui) startUpdateCheck() {
 }
 
 // checkUpdate asks GitHub in the background for the newest version, if the
-// check is on and the last one was tried long enough ago. Errors (no
+// check is on and the last one was tried on an earlier day (week, month). Errors (no
 // network, GitHub blocked) are silent: the check is tried again later.
 func (u *ui) checkUpdate() {
-	if u.updateChoice() == 0 || time.Since(u.cfg.UpdateChecked) < u.updateEvery() {
+	if u.updateChoice() == 0 || !dueAfter(u.cfg.UpdateChecked, time.Now(), u.updateEvery()) {
 		return
 	}
 	u.fetchUpdate(nil)

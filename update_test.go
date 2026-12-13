@@ -15,15 +15,15 @@ func TestUpdateChoice(t *testing.T) {
 		check *bool
 		every string
 		want  int
-		dur   time.Duration
+		dur   int
 	}{
-		{nil, "", 0, 24 * time.Hour},
-		{&off, "weekly", 0, 24 * time.Hour},
-		{&on, "", 1, 24 * time.Hour},
-		{&on, "daily", 1, 24 * time.Hour},
-		{&on, "weekly", 2, 7 * 24 * time.Hour},
-		{&on, "monthly", 3, 30 * 24 * time.Hour},
-		{&on, "hourly", 1, 24 * time.Hour},
+		{nil, "", 0, 1},
+		{&off, "weekly", 0, 1},
+		{&on, "", 1, 1},
+		{&on, "daily", 1, 1},
+		{&on, "weekly", 2, 7},
+		{&on, "monthly", 3, 30},
+		{&on, "hourly", 1, 1},
 	}
 	for _, c := range cases {
 		u := &ui{cfg: &config.Config{UpdateCheck: c.check, UpdateEvery: c.every}}
@@ -52,6 +52,31 @@ func TestUpdateQuestion(t *testing.T) {
 	} {
 		if got := updateQuestion(&c.cfg); got != c.want {
 			t.Errorf("%+v: %q, want %q", c.cfg, got, c.want)
+		}
+	}
+}
+
+// TestDueAfter counts calendar days, not 24-hour spans: a check made
+// yesterday at 15:00 is due today at 09:00.
+func TestDueAfter(t *testing.T) {
+	loc := time.FixedZone("BRT", -3*3600)
+	at := func(day, hour int) time.Time { return time.Date(2026, 12, day, hour, 0, 0, 0, loc) }
+	cases := []struct {
+		last, now time.Time
+		days      int
+		want      bool
+	}{
+		{at(12, 15), at(13, 9), 1, true},
+		{at(13, 0), at(13, 23), 1, false},
+		{at(12, 23), at(13, 0), 1, true},
+		{at(6, 15), at(13, 9), 7, true},
+		{at(7, 9), at(13, 23), 7, false},
+		{time.Date(2026, 12, 13, 1, 0, 0, 0, time.UTC), at(13, 9), 1, true}, // 22:00 on the 12th here
+		{time.Time{}, at(13, 9), 30, true},
+	}
+	for _, c := range cases {
+		if got := dueAfter(c.last, c.now, c.days); got != c.want {
+			t.Errorf("last %v, now %v, %d days: %v, want %v", c.last, c.now, c.days, got, c.want)
 		}
 	}
 }
