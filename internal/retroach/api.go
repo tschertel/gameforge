@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"gameforge/internal/brand"
 	"gameforge/internal/cachefile"
 )
 
@@ -22,7 +23,7 @@ const FileName = "retroachievements.cache"
 var BaseURL = "https://retroachievements.org/API/"
 
 // UserAgent identifies the app to the API, as RetroAchievements asks.
-var UserAgent = "GameForge"
+var UserAgent = brand.Name
 
 // Game is a game of RetroAchievements and the hashes of its versions.
 type Game struct {

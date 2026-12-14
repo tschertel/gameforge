@@ -50,23 +50,50 @@ func TestLoadOrCreate(t *testing.T) {
 }
 
 func TestMigrate(t *testing.T) {
-	dir := t.TempDir()
-	old, path := filepath.Join(dir, oldFileName), filepath.Join(dir, FileName)
-	os.WriteFile(old, []byte(`{"language":"fr"}`), 0o644)
-	migrate(old, path)
-	c, err := loadOrCreate(path)
-	if err != nil || c.Language != "fr" {
-		t.Fatalf("old configuration not taken over: %+v %v", c, err)
-	}
-	if _, err := os.Stat(old); err == nil {
-		t.Error("old file still there")
+	for _, name := range oldFileNames {
+		dir := t.TempDir()
+		old, path := filepath.Join(dir, name), filepath.Join(dir, FileName)
+		os.WriteFile(old, []byte(`{"language":"fr"}`), 0o644)
+		migrate(path)
+		c, err := loadOrCreate(path)
+		if err != nil || c.Language != "fr" {
+			t.Fatalf("%s: old configuration not taken over: %+v %v", name, c, err)
+		}
+		if _, err := os.Stat(old); err == nil {
+			t.Errorf("%s: old file still there", name)
+		}
+
+		// An existing new file wins over an old one.
+		os.WriteFile(old, []byte(`{"language":"es"}`), 0o644)
+		migrate(path)
+		if c, _ := loadOrCreate(path); c.Language != "fr" {
+			t.Errorf("%s: new file replaced: %+v", name, c)
+		}
 	}
 
-	// An existing new file wins over an old one.
-	os.WriteFile(old, []byte(`{"language":"es"}`), 0o644)
-	migrate(old, path)
-	if c, _ := loadOrCreate(path); c.Language != "fr" {
-		t.Errorf("new file replaced: %+v", c)
+	// The newest old name wins over an older one.
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "gameforge.json"), []byte(`{"language":"de"}`), 0o644)
+	os.WriteFile(filepath.Join(dir, "nspmerge.json"), []byte(`{"language":"es"}`), 0o644)
+	migrate(filepath.Join(dir, FileName))
+	if c, _ := loadOrCreate(filepath.Join(dir, FileName)); c.Language != "de" {
+		t.Errorf("took the older file: %+v", c)
+	}
+}
+
+// TestMoveDir renames the folder of an older version, with its cache, to
+// the app's own; an existing folder of the app's own stays.
+func TestMoveDir(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "nspmerge", "cache"), 0o755)
+	moveDir(dir, "newname")
+	if _, err := os.Stat(filepath.Join(dir, "newname", "cache")); err != nil {
+		t.Fatal("old folder not moved:", err)
+	}
+	os.MkdirAll(filepath.Join(dir, "gameforge"), 0o755)
+	moveDir(dir, "newname")
+	if _, err := os.Stat(filepath.Join(dir, "gameforge")); err != nil {
+		t.Error("an old folder replaced an existing one")
 	}
 }
 

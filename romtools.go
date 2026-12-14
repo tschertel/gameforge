@@ -10,6 +10,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
+	"gameforge/internal/brand"
 	"gameforge/internal/i18n"
 	"gameforge/internal/n64"
 	"gameforge/internal/romcheck"
@@ -79,7 +80,7 @@ func (t *convTab) runROMJob(u *ui, job romJob) {
 			inPlace := to == it.path
 			dst := to
 			if inPlace {
-				dst = it.path + ".gameforge.tmp"
+				dst = it.path + "." + brand.ID + ".tmp"
 			}
 			u.setStatus(T("nds.status", base))
 			if _, err := os.Stat(dst); err == nil {

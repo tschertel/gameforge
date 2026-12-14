@@ -8,6 +8,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
+	"gameforge/internal/brand"
 	"gameforge/internal/update"
 )
 
@@ -126,11 +127,13 @@ import (
 // list has the box in the File column's header too, in place of the Select
 // defaults and Unselect all buttons. 2.24.2 checks for a new version at
 // the first start of each day (week, month), not 24 hours after the last
-// check; the look for old lists follows the same days.
-const appVersion = "2.24.2"
+// check; the look for old lists follows the same days. 2.24.3 keeps the
+// settings in config.json (an older gameforge.json is renamed) and takes
+// the app's name from one place, internal/brand.
+const appVersion = "2.24.3"
 
 // repoURL is the project's page, with the source code and the releases.
-const repoURL = "https://github.com/tschertel/gameforge"
+const repoURL = brand.RepoURL
 
 // aboutWin is the open About window, if any.
 var aboutWin *ToplevelWidget
@@ -157,12 +160,12 @@ func (u *ui) showAbout() {
 	icon := f.TLabel()
 	tcl("catch", icon.String()+" configure -image ::tk::icons::information")
 	Grid(icon, Row(0), Column(0), Rowspan(3), Sticky("n"), Padx("0 4m"))
-	tcl("catch", "font create GameForgeTitle {*}[font configure TkDefaultFont] -weight bold")
-	Grid(f.TLabel(Txt(T("app.title")+" "+appVersion), Font("GameForgeTitle")), Row(0), Column(1), Sticky("w"))
+	tcl("catch", "font create AppTitle {*}[font configure TkDefaultFont] -weight bold")
+	Grid(f.TLabel(Txt(T("app.title")+" "+appVersion), Font("AppTitle")), Row(0), Column(1), Sticky("w"))
 	text := T("about.text", runtime.Version(), runtime.GOOS+"/"+runtime.GOARCH)
 	Grid(f.TLabel(Txt(text), Wraplength("110m"), Justify("left")), Row(1), Column(1), Sticky("w"), Pady("3m 0"))
 
-	link := f.TLabel(Txt(repoURL), Foreground(linkColor()), Font("GameForgeLink"), Cursor("hand2"))
+	link := f.TLabel(Txt(repoURL), Foreground(linkColor()), Font("AppLink"), Cursor("hand2"))
 	Bind(link, "<Button-1>", Command(func() { openURL(repoURL) }))
 	Grid(link, Row(2), Column(1), Sticky("w"), Pady("3m 0"))
 
@@ -192,7 +195,7 @@ func (u *ui) showAbout() {
 	result := box.TLabel(Wraplength("110m"), Justify("left"))
 	showResult := func() {
 		if update.Newer(u.cfg.UpdateLatest, appVersion) {
-			result.Configure(Txt(T("upd.note", u.cfg.UpdateLatest)), Foreground(linkColor()), Font("GameForgeLink"), Cursor("hand2"))
+			result.Configure(Txt(T("upd.note", u.cfg.UpdateLatest)), Foreground(linkColor()), Font("AppLink"), Cursor("hand2"))
 			return
 		}
 		text := ""
@@ -260,7 +263,7 @@ func (u *ui) showAbout() {
 
 // linkColor is the color of links; it also creates their font.
 func linkColor() string {
-	tcl("catch", "font create GameForgeLink {*}[font configure TkDefaultFont] -underline 1")
+	tcl("catch", "font create AppLink {*}[font configure TkDefaultFont] -underline 1")
 	if darkTheme {
 		return "#6cb6ff"
 	}

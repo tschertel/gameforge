@@ -6,6 +6,8 @@ import (
 	"time"
 
 	. "modernc.org/tk9.0"
+
+	"gameforge/internal/brand"
 )
 
 // logMenu opens the log's right-click menu: save the log to a file, or
@@ -25,7 +27,7 @@ func (u *ui) saveLog() {
 	if text == "" {
 		return
 	}
-	name := "GameForge - " + time.Now().Format("2006-01-02 15-04-05") + ".txt"
+	name := brand.Name + " - " + time.Now().Format("2006-01-02 15-04-05") + ".txt"
 	path := u.saveFile(name, []FileType{{TypeName: "Text", Extensions: []string{".txt"}}})
 	if path == "" {
 		return

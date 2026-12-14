@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"gameforge/internal/brand"
 )
 
 var verbs = regexp.MustCompile(`%[-+# 0-9.]*[a-zA-Z%]`)
@@ -56,5 +58,21 @@ func TestLazyTranslation(t *testing.T) {
 	}
 	if !errors.Is(wrapped, inner) {
 		t.Error("wrapped error lost")
+	}
+}
+
+// TestNames fills in the app's name and page, and no message writes the
+// name itself, so that a new name is set in the brand package alone.
+func TestNames(t *testing.T) {
+	Set("en")
+	if got := T("app.title"); got != brand.Name {
+		t.Errorf("app.title = %q", got)
+	}
+	for key, m := range messages {
+		for _, s := range m {
+			if strings.Contains(s, brand.Name) || strings.Contains(s, brand.Repo) {
+				t.Errorf("%s writes the name itself: %q", key, s)
+			}
+		}
 	}
 }

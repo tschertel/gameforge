@@ -18,7 +18,7 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 ## Layout
 
 - Package main: one file per tab or feature. `tabs.go` holds the generic conversion-tab framework (`converter`); the tabs are `chd.go`, `xbox.go`, `rvz.go`, `ciso.go` and `sevenz.go`. Renaming lives in `rename.go` (Switch), `discrename.go` (Redump) and `romrename.go` (No-Intro). `main.go` holds the window, the Switch tab and the dialogs, `about.go` holds `appVersion`.
-- `internal/`: the formats (`chd`, `rvz`, `xiso`, `ciso`, `sevenzip`, `nsz`, `nx`, `merge`), game data (`discinfo`, `redump`, `nointro`, `datfile`, `titledb`), `config` (`gameforge.json`) and `i18n`.
+- `internal/`: the formats (`chd`, `rvz`, `xiso`, `ciso`, `sevenzip`, `nsz`, `nx`, `merge`), game data (`discinfo`, `redump`, `nointro`, `datfile`, `titledb`), `config` (`config.json`) and `i18n`.
 - `internal/i18n/messages.go`: every user-visible string, in five languages in this order: English, Portuguese, German, French, Spanish. A string used without arguments must not contain `%`.
 
 ## Conventions
@@ -46,5 +46,5 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 - No keys anywhere: not in the code, the repository, the packages or the output. `prod.keys` and the Wii keys are the user's own, in `keys/` (git-ignored except `keys/README.txt`). Never print or publish them.
 - The app contains no games. Do not help obtain games or ROMs.
 - Do not copy GPL code, for example from Game Format Converter. Write an independent implementation.
-- The downloaded databases (titledb, Redump and No-Intro from libretro-database, RetroAchievements game lists) live in the `cache/` folder next to `gameforge.json` and are never committed.
-- The RetroAchievements web API key is the user's own: it is stored only in `gameforge.json` (`retroachievements_key`), sent only to RetroAchievements, and must never appear in logs, errors or commits. Do not use it yourself; the RetroAchievements site is blocked on the user's work network, so real checks are done by the user.
+- The downloaded databases (titledb, Redump and No-Intro from libretro-database, RetroAchievements game lists) live in the `cache/` folder next to `config.json` and are never committed.
+- The RetroAchievements web API key is the user's own: it is stored only in `config.json` (`retroachievements_key`), sent only to RetroAchievements, and must never appear in logs, errors or commits. Do not use it yourself; the RetroAchievements site is blocked on the user's work network, so real checks are done by the user.

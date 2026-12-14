@@ -15,14 +15,16 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"gameforge/internal/brand"
 )
 
 // CountURL is the project's server, which answers like GitHub and counts
 // the check per day, version and system; "" asks GitHub only. URL is the
 // GitHub API page of the newest release. Tests replace both.
 var (
-	CountURL = "https://gameforge.tschertel.workers.dev/latest"
-	URL      = "https://api.github.com/repos/tschertel/gameforge/releases/latest"
+	CountURL = brand.CountURL
+	URL      = "https://api.github.com/repos/" + brand.Repo + "/releases/latest"
 )
 
 // Release is a published version.
@@ -36,7 +38,7 @@ type Release struct {
 // system (such as windows and amd64), else from GitHub, which is sent the
 // version only, as the User-Agent.
 func Latest(ctx context.Context, version string) (Release, error) {
-	agent := "GameForge/" + version
+	agent := brand.Name + "/" + version
 	if CountURL == "" {
 		return latest(ctx, URL, agent)
 	}

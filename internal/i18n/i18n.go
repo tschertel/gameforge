@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"gameforge/internal/brand"
+
 	"github.com/jeandeaual/go-locale"
 )
 
@@ -75,15 +77,20 @@ func index(code string) int {
 	return -1
 }
 
+// names fills in the app's name and page, which messages write as {app}
+// and {repo}.
+var names = strings.NewReplacer("{app}", brand.Name, "{repo}", brand.RepoURL)
+
 func format(key string) string {
 	m, ok := messages[key]
 	if !ok {
 		return key
 	}
-	if s := m[current.Load()]; s != "" {
-		return s
+	s := m[current.Load()]
+	if s == "" {
+		s = m[0]
 	}
-	return m[0]
+	return names.Replace(s)
 }
 
 // T returns the translated message for key, formatted with args.

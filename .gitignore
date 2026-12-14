@@ -4,6 +4,7 @@ gameforge.exe
 
 # Personal files written next to the program
 gameforge.json
+config.json
 nspmerge.json
 titledb.cache*
 *.tmp

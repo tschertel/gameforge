@@ -22,6 +22,7 @@ import (
 	. "modernc.org/tk9.0"
 	"modernc.org/tk9.0/extensions/eval"
 
+	"gameforge/internal/brand"
 	"gameforge/internal/chd"
 	"gameforge/internal/config"
 	"gameforge/internal/i18n"
@@ -219,11 +220,11 @@ func patchDialogs() {
 foreach p {::tk::dialog::file::ListBrowse ::tk::dialog::file::chooseDir::OkCmd ::tk::dialog::file::Create} {
 	if {[info procs $p] eq ""} {auto_load $p}
 }
-if {![string match *gameforge-folder* [info body ::tk::dialog::file::ListBrowse]]} {
+if {![string match *app-folder* [info body ::tk::dialog::file::ListBrowse]]} {
 	catch {rename ::tk::dialog::file::ListBrowseTk {}}
 	rename ::tk::dialog::file::ListBrowse ::tk::dialog::file::ListBrowseTk
 	proc ::tk::dialog::file::ListBrowse {w} {
-		# gameforge-folder
+		# app-folder
 		if {[winfo class $w] ne "TkChooseDir"} {
 			return [::tk::dialog::file::ListBrowseTk $w]
 		}
@@ -231,37 +232,37 @@ if {![string match *gameforge-folder* [info body ::tk::dialog::file::ListBrowse]
 		set sel [$data(icons) selection get]
 		if {[llength $sel]} {
 			::tk::dialog::file::chooseDir::ListBrowse $w [$data(icons) get [lindex $sel 0]]
-			set data(gameforgePick) [$data(ent) get]
+			set data(appPick) [$data(ent) get]
 		}
 	}
 }
-if {![string match *gameforge-folder* [info body ::tk::dialog::file::chooseDir::OkCmd]]} {
+if {![string match *app-folder* [info body ::tk::dialog::file::chooseDir::OkCmd]]} {
 	catch {rename ::tk::dialog::file::chooseDir::OkCmdTk {}}
 	rename ::tk::dialog::file::chooseDir::OkCmd ::tk::dialog::file::chooseDir::OkCmdTk
 	proc ::tk::dialog::file::chooseDir::OkCmd {w} {
-		# gameforge-folder: the path field still shows the selected folder.
+		# app-folder: the path field still shows the selected folder.
 		upvar ::tk::dialog::file::[winfo name $w] data
-		if {[info exists data(gameforgePick)] && [$data(ent) get] eq $data(gameforgePick)
-				&& [file isdirectory $data(gameforgePick)]} {
-			::tk::dialog::file::chooseDir::Done $w $data(gameforgePick)
+		if {[info exists data(appPick)] && [$data(ent) get] eq $data(appPick)
+				&& [file isdirectory $data(appPick)]} {
+			::tk::dialog::file::chooseDir::Done $w $data(appPick)
 			return
 		}
 		::tk::dialog::file::chooseDir::OkCmdTk $w
 	}
 }
-if {![string match *gameforge-subfolders* [info body ::tk::dialog::file::Create]]} {
+if {![string match *app-subfolders* [info body ::tk::dialog::file::Create]]} {
 	catch {rename ::tk::dialog::file::CreateTk {}}
 	rename ::tk::dialog::file::Create ::tk::dialog::file::CreateTk
 	proc ::tk::dialog::file::Create {w class} {
-		# gameforge-subfolders
+		# app-subfolders
 		::tk::dialog::file::CreateTk $w $class
 		if {$class ne "TkChooseDir"} return
-		foreach v {::gameforge_subfolders ::gameforge_subfolders_btn ::gameforge_subfolders_text} {
+		foreach v {::app_subfolders ::app_subfolders_btn ::app_subfolders_text} {
 			if {![info exists $v]} {set $v 0}
 		}
-		set b [ttk::checkbutton $w.contents.f2.gfsub -text $::gameforge_subfolders_text -variable ::gameforge_subfolders]
+		set b [ttk::checkbutton $w.contents.f2.gfsub -text $::app_subfolders_text -variable ::app_subfolders]
 		grid $b -row 2 -column 0 -columnspan 2 -padx 3p -sticky ew
-		if {!$::gameforge_subfolders_btn} {grid remove $b}
+		if {!$::app_subfolders_btn} {grid remove $b}
 	}
 }`)
 	if runtime.GOOS != "windows" {
@@ -269,11 +270,11 @@ if {![string match *gameforge-subfolders* [info body ::tk::dialog::file::Create]
 	}
 	evalTcl(`
 if {[info procs ::tk::dialog::file::Update] eq ""} {auto_load ::tk::dialog::file::Update}
-if {![string match *gameforge-drives* [info body ::tk::dialog::file::Update]]} {
+if {![string match *app-drives* [info body ::tk::dialog::file::Update]]} {
 	catch {rename ::tk::dialog::file::UpdatePath {}}
 	rename ::tk::dialog::file::Update ::tk::dialog::file::UpdatePath
 	proc ::tk::dialog::file::Update {w} {
-		# gameforge-drives
+		# app-drives
 		::tk::dialog::file::UpdatePath $w
 		if {![winfo exists $w]} return
 		upvar ::tk::dialog::file::[winfo name $w] data
@@ -298,7 +299,7 @@ func (u *ui) recoverPanic() {
 	if p == nil {
 		return
 	}
-	u.logf("log.panic", "GameForge", p)
+	u.logf("log.panic", brand.Name, p)
 	onGUI(func() {
 		u.flush()
 		u.cancelMerge = nil
@@ -347,7 +348,7 @@ func (u *ui) build() {
 	u.themeBox = u.buildThemeBox(top)
 	Grid(u.themeBox, Row(0), Column(4), pad)
 	Grid(top.TButton(Txt(T("btn.about")), Command(u.showAbout)), Row(0), Column(5), pad)
-	u.updateNote = top.TLabel(Foreground(linkColor()), Font("GameForgeLink"))
+	u.updateNote = top.TLabel(Foreground(linkColor()), Font("AppLink"))
 	Bind(u.updateNote, "<Button-1>", Command(u.openUpdatePage))
 	Grid(u.updateNote, Row(0), Column(0), Sticky("w"), pad)
 	u.showUpdateNote()
@@ -1170,9 +1171,9 @@ func (u *ui) openFolder(input bool) string {
 // The "Include subfolders" box of the folder dialog: shown when
 // subfoldersBtnVar is 1, checked when subfoldersVar is 1.
 const (
-	subfoldersBtnVar  = "::gameforge_subfolders_btn"
-	subfoldersVar     = "::gameforge_subfolders"
-	subfoldersTextVar = "::gameforge_subfolders_text"
+	subfoldersBtnVar  = "::app_subfolders_btn"
+	subfoldersVar     = "::app_subfolders"
+	subfoldersTextVar = "::app_subfolders_text"
 )
 
 // showSubfoldersTcl shows or hides the box in a folder dialog made before;
@@ -1180,8 +1181,8 @@ const (
 const showSubfoldersTcl = `
 set b .__tk_choosedir.contents.f2.gfsub
 if {[winfo exists $b]} {
-	$b configure -text $::gameforge_subfolders_text
-	if {$::gameforge_subfolders_btn} {grid $b} else {grid remove $b}
+	$b configure -text $::app_subfolders_text
+	if {$::app_subfolders_btn} {grid $b} else {grid remove $b}
 }`
 
 // outputDir returns the output folder of a tab ("switch" or a converter
@@ -1253,11 +1254,11 @@ func (u *ui) prepareDialog() {
 // files and folders with the hidden attribute.
 const hiddenFilterTcl = `
 if {[info procs ::tk::dialog::file::GlobFiltered] eq ""} {auto_load ::tk::dialog::file::GlobFiltered}
-if {![string match *gameforge-hidden* [info body ::tk::dialog::file::GlobFiltered]]} {
+if {![string match *app-hidden* [info body ::tk::dialog::file::GlobFiltered]]} {
 	catch {rename ::tk::dialog::file::GlobFilteredTk {}}
 	rename ::tk::dialog::file::GlobFiltered ::tk::dialog::file::GlobFilteredTk
 	proc ::tk::dialog::file::GlobFiltered {dir type {overrideFilter 0}} {
-		# gameforge-hidden
+		# app-hidden
 		variable showHiddenVar
 		upvar 1 data data ;# Tk's version reads its caller's data(filter)
 		set result [GlobFilteredTk $dir $type $overrideFilter]

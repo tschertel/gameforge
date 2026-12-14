@@ -14,16 +14,16 @@ import (
 // cell (in the #0 column with the indent and the row's image);
 // growColumn widens one column for a new text, if needed.
 const listProcs = `
-namespace eval ::gameforge {}
-proc ::gameforge::fonts {} {
+namespace eval ::app {}
+proc ::app::fonts {} {
 	set f [ttk::style lookup Treeview -font]
 	if {$f eq ""} {set f TkDefaultFont}
 	set h [ttk::style lookup Heading -font]
 	if {$h eq ""} {set h TkHeadingFont}
 	return [list $f $h]
 }
-proc ::gameforge::fitColumns {tv} {
-	lassign [::gameforge::fonts] font heading
+proc ::app::fitColumns {tv} {
+	lassign [::app::fonts] font heading
 	set indent [ttk::style lookup Treeview -indent]
 	if {$indent eq ""} {set indent 20}
 	set indent [winfo pixels $tv $indent] ;# Tk 9 may give "15p"
@@ -58,8 +58,8 @@ proc ::gameforge::fitColumns {tv} {
 		if {[$tv column $c -width] < $w($c)} {$tv column $c -width $w($c)}
 	}
 }
-proc ::gameforge::growColumn {tv col text} {
-	lassign [::gameforge::fonts] font heading
+proc ::app::growColumn {tv col text} {
+	lassign [::app::fonts] font heading
 	set x [expr {[font measure $font $text] + [winfo pixels $tv 3m]}]
 	if {$x > [$tv column $col -minwidth]} {$tv column $col -minwidth $x}
 	if {$x > [$tv column $col -width]} {$tv column $col -width $x}
@@ -97,12 +97,12 @@ func defineListProcs() {
 // text; call it after filling the list.
 func fitColumns(tv *TTreeviewWidget) {
 	defineListProcs()
-	tcl("::gameforge::fitColumns", tv.String())
+	tcl("::app::fitColumns", tv.String())
 }
 
 // growColumn widens a column of a list, if needed, for a text just shown
 // in it.
 func growColumn(tv *TTreeviewWidget, col, text string) {
 	defineListProcs()
-	tcl("::gameforge::growColumn", tv.String(), col, text)
+	tcl("::app::growColumn", tv.String(), col, text)
 }

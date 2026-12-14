@@ -10,18 +10,21 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"gameforge/internal/brand"
 )
 
-// FileName is the name of the configuration file.
-const FileName = "gameforge.json"
+// FileName is the name of the configuration file. It does not hold the
+// app's name, so that renaming the app keeps it.
+const FileName = "config.json"
 
-// Names used before the app was renamed GameForge; their configuration is
-// taken over on the first run.
-const (
-	oldFileName = "nspmerge.json"
-	oldDirName  = "nspmerge"
-	dirName     = "gameforge"
-)
+// oldFileNames are the names the configuration file had in older versions;
+// the first one found is taken over on the first run.
+var oldFileNames = []string{"gameforge.json", "nspmerge.json"}
+
+// oldDirNames are the folders, in the user's configuration folder, that
+// older versions used; the first one found becomes brand.ID's.
+var oldDirNames = []string{"gameforge", "nspmerge"}
 
 // Config holds the persisted options.
 type Config struct {
@@ -143,14 +146,15 @@ func AppDir() string {
 // installed under /usr/bin), the user's config folder is used instead.
 func Load() (*Config, error) {
 	primary := filepath.Join(AppDir(), FileName)
-	migrate(filepath.Join(AppDir(), oldFileName), primary)
+	migrate(primary)
 	c, err := loadOrCreate(primary)
 	if err == nil || c != nil {
 		return c, err
 	}
 	if dir, uerr := os.UserConfigDir(); uerr == nil {
-		user := filepath.Join(dir, dirName, FileName)
-		migrate(filepath.Join(dir, oldDirName, oldFileName), user)
+		user := filepath.Join(dir, brand.ID, FileName)
+		moveDir(dir, brand.ID)
+		migrate(user)
 		if c, ferr := loadOrCreate(user); c != nil {
 			return c, ferr
 		}
@@ -161,18 +165,43 @@ func Load() (*Config, error) {
 	return d, err
 }
 
-// migrate renames the configuration file of an older version to its new
-// name, if there is no file with the new name yet. Failures are ignored:
+// migrate renames the configuration file of an older version, in path's
+// folder, to path, if there is no file at path yet. Failures are ignored:
 // the defaults are used then.
-func migrate(old, path string) {
+func migrate(path string) {
 	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
 		return
 	}
-	if _, err := os.Stat(old); err != nil {
+	for _, name := range oldFileNames {
+		old := filepath.Join(filepath.Dir(path), name)
+		if old == path {
+			continue
+		}
+		if _, err := os.Stat(old); err == nil {
+			os.Rename(old, path)
+			return
+		}
+	}
+}
+
+// moveDir renames the folder an older version used in the user's
+// configuration folder dir (with the configuration and the cache) to name,
+// if there is no folder name yet.
+func moveDir(dir, name string) {
+	to := filepath.Join(dir, name)
+	if _, err := os.Stat(to); !errors.Is(err, fs.ErrNotExist) {
 		return
 	}
-	os.MkdirAll(filepath.Dir(path), 0o755)
-	os.Rename(old, path)
+	for _, old := range oldDirNames {
+		if old == name {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(dir, old)); err == nil {
+			os.Rename(filepath.Join(dir, old), to)
+			return
+		}
+	}
+	os.MkdirAll(to, 0o755)
 }
 
 // fillDefaults sets options missing from the file (e.g. written by an

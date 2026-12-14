@@ -68,7 +68,7 @@ func initThemes() {
 		class, option, _ := strings.Cut(strings.TrimPrefix(pattern, "*"), ".")
 		w, ok := probes[class]
 		if !ok {
-			w = ".gameforgeProbe" + class
+			w = ".appProbe" + class
 			tcl(strings.ToLower(class), w)
 			probes[class] = w
 		}
@@ -83,7 +83,7 @@ func initThemes() {
 		"$border": darkBorder, "$fg": darkFg, "$dim": darkDim, "$sel": darkSelect,
 	}
 	script := `
-ttk::style theme create gameforgeDark -parent clam -settings {
+ttk::style theme create appDark -parent clam -settings {
 	ttk::style configure . -background $bg -foreground $fg -fieldbackground $field \
 		-bordercolor $border -lightcolor $bg -darkcolor $bg -troughcolor $field \
 		-selectbackground $sel -selectforeground #ffffff -insertcolor $fg -arrowcolor $fg -focuscolor $sel
@@ -138,7 +138,7 @@ ttk::style theme create gameforgeDark -parent clam -settings {
 	// border color fits the dark theme.
 	line := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	line.Set(0, 0, color.RGBA{0x45, 0x45, 0x45, 0xff})
-	evalTcl(fmt.Sprintf(`ttk::style theme settings gameforgeDark {
+	evalTcl(fmt.Sprintf(`ttk::style theme settings appDark {
 	ttk::style element create Checkbutton.indicator image {%s {disabled selected} %s selected %s disabled %s} -sticky w
 	ttk::style element create Separator.separator image %s -sticky nswe -width 1 -height 1
 }`, off, disabledOn, on, disabled, NewPhoto(Data(line))))
@@ -156,7 +156,7 @@ ttk::style theme create gameforgeDark -parent clam -settings {
 const matchSizesTcl = `
 apply {{light dark} {
 	set current [ttk::style theme use]
-	set w .gameforgeSizeProbe
+	set w .appSizeProbe
 	set text "Abcdefghijklmnop"
 	foreach {class make} {
 		TButton      {ttk::button $w -text $text}
@@ -183,7 +183,7 @@ apply {{light dark} {
 	set width [ttk::style lookup TButton -width]
 	ttk::style theme settings $dark [list ttk::style configure TButton -width $width -anchor center]
 	ttk::style theme use $current
-}} %[1]s gameforgeDark
+}} %[1]s appDark
 `
 
 // darkMode reports whether the configured theme is dark ("auto" follows the
@@ -203,7 +203,7 @@ func (u *ui) darkMode() bool {
 func applyTheme(dark bool) {
 	theme, root, options := lightLook.theme, lightLook.root, lightLook.options
 	if dark {
-		theme, root, options = "gameforgeDark", darkBg, darkOptions
+		theme, root, options = "appDark", darkBg, darkOptions
 	}
 	tcl("ttk::style", "theme", "use", theme)
 	if !dark {

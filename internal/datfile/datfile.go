@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"gameforge/internal/brand"
 )
 
 // BaseURL is libretro-database, whose folders hold the databases
@@ -35,7 +37,7 @@ func Fetch(ctx context.Context, u, name, etag string, progress Progress, parse f
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "gameforge")
+	req.Header.Set("User-Agent", brand.ID)
 	if etag != "" && etag != "-" {
 		req.Header.Set("If-None-Match", etag)
 	}

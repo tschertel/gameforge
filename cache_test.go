@@ -8,7 +8,7 @@ import (
 
 func TestMoveCaches(t *testing.T) {
 	dir := t.TempDir()
-	cfg := filepath.Join(dir, "gameforge.json")
+	cfg := filepath.Join(dir, "config.json")
 	os.WriteFile(filepath.Join(dir, "redump.cache"), []byte("old"), 0o644)
 	os.WriteFile(filepath.Join(dir, "titledb.cache"), []byte("old"), 0o644)
 	os.MkdirAll(filepath.Join(dir, "cache"), 0o755)

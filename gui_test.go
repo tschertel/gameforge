@@ -62,7 +62,7 @@ func checkGUI() error {
 		WmMinSize(App, 400, 200)
 		wrapToWidth(label)
 		settle := func() error {
-			_, err := eval.Eval(`unset -nocomplain ::gameforgeSettled; after 100 {set ::gameforgeSettled 1}; vwait ::gameforgeSettled`)
+			_, err := eval.Eval(`unset -nocomplain ::appSettled; after 100 {set ::appSettled 1}; vwait ::appSettled`)
 			return err
 		}
 		if err := settle(); err != nil {

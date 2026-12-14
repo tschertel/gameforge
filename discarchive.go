@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"gameforge/internal/brand"
 	"gameforge/internal/chd"
 	"gameforge/internal/i18n"
 	"gameforge/internal/sevenzip"
@@ -140,7 +141,7 @@ func archiveOutName(it *convItem) string {
 // dir (after a crash, or when a file in it could not be removed). Only
 // folders a day old: a newer one may belong to a conversion still running.
 func removeStaleTemp(dir string) {
-	old, _ := filepath.Glob(filepath.Join(dir, ".gameforge-*"))
+	old, _ := filepath.Glob(filepath.Join(dir, "."+brand.ID+"-*"))
 	for _, p := range old {
 		if st, err := os.Stat(p); err == nil && st.IsDir() && time.Since(st.ModTime()) > 24*time.Hour {
 			os.RemoveAll(p)
@@ -157,7 +158,7 @@ func convertDiscArchive(ctx context.Context, u *ui, it *convItem, out string, ve
 		return 0, 0, errors.New(T("chd.row_archive_none"))
 	}
 	removeStaleTemp(filepath.Dir(out))
-	tmp, err := os.MkdirTemp(filepath.Dir(out), ".gameforge-")
+	tmp, err := os.MkdirTemp(filepath.Dir(out), "."+brand.ID+"-")
 	if err != nil {
 		return 0, 0, err
 	}

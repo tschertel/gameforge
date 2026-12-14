@@ -14,7 +14,7 @@ proc ::tip::schedule {w} {
 }
 proc ::tip::hide {} {
 	after cancel $::tip::after
-	catch {destroy .gameforgetip}
+	catch {destroy .apptip}
 }
 proc ::tip::show {w} {
 	if {![winfo exists $w]} return
@@ -24,7 +24,7 @@ proc ::tip::show {w} {
 	if {$bg eq ""} {set bg white}
 	if {$fg eq ""} {set fg black}
 	if {$border eq ""} {set border gray50}
-	set t .gameforgetip
+	set t .apptip
 	toplevel $t -background $border
 	wm overrideredirect $t 1
 	catch {wm attributes $t -topmost 1}

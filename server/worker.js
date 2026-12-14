@@ -1,4 +1,4 @@
-// GameForge's check for new versions, as a Cloudflare Worker.
+// The app's check for new versions, as a Cloudflare Worker.
 //
 // The app asks GET /latest?version=2.22.0&os=windows&arch=amd64 (only when
 // the user turned the check on). The Worker answers with the newest release
@@ -7,8 +7,15 @@
 // GET /stats?key=… shows the counts to whoever has the key (the secret
 // STATS_KEY).
 
-const PAGE = "https://github.com/tschertel/gameforge/releases/latest";
-const GITHUB = "https://api.github.com/repos/tschertel/gameforge/releases/latest";
+// NAME and REPO are the app's name and GitHub repository, as in
+// internal/brand/brand.go; nothing else here names the app.
+const NAME = "GameForge";
+const REPO = "tschertel/gameforge";
+const PAGE = `https://github.com/${REPO}/releases/latest`;
+const GITHUB = `https://api.github.com/repos/${REPO}/releases/latest`;
+const AGENT = NAME.toLowerCase() + "-update-worker";
+// TAG_PAGE matches the page of a release, where PAGE redirects to.
+const TAG_PAGE = new RegExp("^https://github\\.com/" + REPO.replace(/[.]/g, "\\.") + "/releases/tag/(v\\d+\\.\\d+\\.\\d+)$");
 const SYSTEMS = new Set(["windows", "linux", "darwin"]);
 const ARCHES = new Set(["amd64", "arm64"]);
 const FRESH = 60 * 60 * 1000; // GitHub is asked at most once an hour
@@ -80,9 +87,9 @@ async function latest(env) {
 // everyone else's soon reach.
 async function fromPage() {
   try {
-    const resp = await fetch(PAGE, { redirect: "manual", headers: { "User-Agent": "gameforge-update-worker" } });
+    const resp = await fetch(PAGE, { redirect: "manual", headers: { "User-Agent": AGENT } });
     const to = resp.headers.get("Location") ?? "";
-    const m = to.match(/^https:\/\/github\.com\/tschertel\/gameforge\/releases\/tag\/(v\d+\.\d+\.\d+)$/);
+    const m = to.match(TAG_PAGE);
     return m ? { tag_name: m[1], html_url: to } : null;
   } catch {
     return null;
@@ -93,7 +100,7 @@ async function fromPage() {
 async function fromAPI() {
   try {
     const resp = await fetch(GITHUB, {
-      headers: { "User-Agent": "gameforge-update-worker", "Accept": "application/vnd.github+json" },
+      headers: { "User-Agent": AGENT, "Accept": "application/vnd.github+json" },
     });
     if (!resp.ok) return null;
     const r = await resp.json();
@@ -133,7 +140,7 @@ async function stats(env, key) {
   const row = (cells, tag = "td") => "<tr>" + cells.map((c) => `<${tag}>${esc(c)}</${tag}>`).join("") + "</tr>";
   const html = `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>GameForge checks</title><style>
+<title>${esc(NAME)} checks</title><style>
 :root { color-scheme: light dark; }
 body { font: 15px/1.45 system-ui, sans-serif; margin: 2em auto; max-width: 48em; padding: 0 1em; }
 table { border-collapse: collapse; margin: .5em 0 1.5em; }
@@ -141,7 +148,7 @@ th, td { text-align: left; padding: .3em .8em; border-bottom: 1px solid #8884; }
 td:last-child, th:last-child { text-align: right; }
 .n { font-size: 1.6em; font-weight: 600; }
 </style></head><body>
-<h1>GameForge: checks for new versions</h1>
+<h1>${esc(NAME)}: checks for new versions</h1>
 <p>Each check is an app looking for a new version: daily, weekly or monthly, as each user chose. Days are UTC.</p>
 <table>${row(["Today", "Last 7 days", "Last 30 days", "All"], "th")}<tr>${[today, week, month, all].map((n) => `<td class="n">${esc(n)}</td>`).join("")}</tr></table>
 <h2>Per week and system, last 8 weeks</h2>

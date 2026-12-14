@@ -17,6 +17,7 @@ import (
 	. "modernc.org/tk9.0"
 
 	"gameforge/internal/arcade"
+	"gameforge/internal/brand"
 	"gameforge/internal/nointro"
 	"gameforge/internal/retroach"
 	"gameforge/internal/sevenzip"
@@ -60,7 +61,7 @@ func (u *ui) askRAKey() bool {
 	f := top.TFrame(Padding("5m 4m"))
 	Grid(f, Row(0), Column(0), Sticky("news"))
 	Grid(f.TLabel(Txt(T("ra.key_text")), Wraplength("110m"), Justify("left")), Row(0), Column(0), Columnspan(3), Sticky("w"))
-	link := f.TLabel(Txt(raSettingsURL), Foreground(linkColor()), Font("GameForgeLink"), Cursor("hand2"))
+	link := f.TLabel(Txt(raSettingsURL), Foreground(linkColor()), Font("AppLink"), Cursor("hand2"))
 	Bind(link, "<Button-1>", Command(func() { openURL(raSettingsURL) }))
 	Grid(link, Row(1), Column(0), Columnspan(3), Sticky("w"), Pady("2m"))
 	entry := f.TEntry(Textvariable(u.cfg.RAKey), Show("•"), Width(44))
@@ -510,7 +511,7 @@ func romReader(ctx context.Context, r romFile) (io.ReaderAt, int64, func(), erro
 			return &mem, nil
 		}
 		var err error
-		tmp, err = os.CreateTemp("", "gameforge-*.rom")
+		tmp, err = os.CreateTemp("", brand.ID+"-*.rom")
 		return tmp, err
 	}
 	cleanup := func() {
@@ -580,7 +581,7 @@ func (r readerCtx) Read(b []byte) (int, error) {
 // shared by the menus of the Discs and ROMs tabs so that both show the
 // same. (The tk9.0 package cannot link a variable to a menu entry, so it is
 // set with Tcl.)
-const raReportVar = "::gameforge_ra_report"
+const raReportVar = "::app_ra_report"
 
 // addRAReportItem adds to a menu the choice of saving an HTML report of
 // each RetroAchievements check.
