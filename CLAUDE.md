@@ -18,7 +18,7 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 ## Layout
 
 - Package main: one file per tab or feature. `tabs.go` holds the generic conversion-tab framework (`converter`); the tabs are `chd.go`, `xbox.go`, `rvz.go`, `ciso.go` and `sevenz.go`. Renaming lives in `rename.go` (Switch), `discrename.go` (Redump) and `romrename.go` (No-Intro). `main.go` holds the window, the Switch tab and the dialogs, `about.go` holds `appVersion`.
-- `internal/`: the formats (`chd`, `rvz`, `xiso`, `ciso`, `sevenzip`, `nsz`, `nx`, `merge`, `z3ds`), game data (`discinfo`, `redump`, `nointro`, `datfile`, `titledb`), `config` (`config.json`) and `i18n`.
+- `internal/`: the formats (`chd`, `rvz`, `xiso`, `ciso`, `sevenzip`, `nsz`, `nx`, `merge`, `z3ds`), game data (`discinfo`, `ctr`, `redump`, `nointro`, `datfile`, `titledb`), `config` (`config.json`) and `i18n`.
 - `internal/i18n/messages.go`: every user-visible string, in five languages in this order: English, Portuguese, German, French, Spanish. A string used without arguments must not contain `%`.
 
 ## Conventions

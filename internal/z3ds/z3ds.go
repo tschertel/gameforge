@@ -451,3 +451,91 @@ func Metadata(r io.ReaderAt) ([]Item, error) {
 	}
 	return items, nil
 }
+
+// Reader reads the image held in a Z3DS file at any offset, decompressing
+// only the blocks it needs. It keeps the last block it decompressed, so
+// that small reads near each other decompress it once. It is not safe for
+// use by several goroutines.
+type Reader struct {
+	r      io.ReaderAt
+	h      Header
+	frames []frame
+	starts []int64 // where each block starts in the image
+	dec    *zstd.Decoder
+	cur    int // the block in buf, -1 if none
+	buf    []byte
+}
+
+// NewReader opens the Z3DS file r of size bytes. Close releases it.
+func NewReader(r io.ReaderAt, size int64) (*Reader, error) {
+	h, err := ReadHeader(r)
+	if err != nil {
+		return nil, err
+	}
+	fs, err := frames(r, h, size)
+	if err != nil {
+		return nil, err
+	}
+	dec, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1), zstd.WithDecoderMaxMemory(1<<31))
+	if err != nil {
+		return nil, err
+	}
+	starts := make([]int64, len(fs))
+	var at int64
+	for i, f := range fs {
+		starts[i] = at
+		at += int64(f.dsize)
+	}
+	return &Reader{r: r, h: h, frames: fs, starts: starts, dec: dec, cur: -1}, nil
+}
+
+// Header is the file's header.
+func (z *Reader) Header() Header { return z.h }
+
+// Size is the size of the image.
+func (z *Reader) Size() int64 { return int64(z.h.Size) }
+
+// Close releases the decoder.
+func (z *Reader) Close() { z.dec.Close() }
+
+// ReadAt reads the image at off.
+func (z *Reader) ReadAt(p []byte, off int64) (int, error) {
+	if off < 0 {
+		return 0, errors.New("negative offset")
+	}
+	n := 0
+	for n < len(p) {
+		at := off + int64(n)
+		if at >= z.Size() {
+			return n, io.EOF
+		}
+		// The last block starting at or before at.
+		lo, hi := 0, len(z.starts)
+		for hi-lo > 1 {
+			if mid := (lo + hi) / 2; z.starts[mid] <= at {
+				lo = mid
+			} else {
+				hi = mid
+			}
+		}
+		if z.cur != lo {
+			f := z.frames[lo]
+			in := make([]byte, f.csize)
+			if _, err := z.r.ReadAt(in, f.off); err != nil {
+				return n, err
+			}
+			out, err := z.dec.DecodeAll(in, z.buf[:0])
+			if err != nil {
+				z.cur = -1
+				return n, err
+			}
+			if len(out) != int(f.dsize) {
+				z.cur = -1
+				return n, fmt.Errorf("block at %d: %d bytes instead of %d", f.off, len(out), f.dsize)
+			}
+			z.buf, z.cur = out, lo
+		}
+		n += copy(p[n:], z.buf[at-z.starts[lo]:])
+	}
+	return n, nil
+}

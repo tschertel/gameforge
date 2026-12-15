@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"hash/crc32"
 	"io"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"gameforge/internal/brand"
+	"gameforge/internal/ctr"
 	"gameforge/internal/i18n"
 	"gameforge/internal/z3ds"
 )
@@ -36,14 +38,21 @@ func describe3DS(it *convItem, size string) {
 		return
 	}
 	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		it.detail = lazyf("⚠ %v", err)
+		return
+	}
 	if hasExt(it.path, z3dsExts) {
 		it.kind, it.infoOnly = "z3ds", true
-		h, err := z3ds.ReadHeader(f)
+		z, err := z3ds.NewReader(f, st.Size())
 		if err != nil {
 			it.detail = lazyf("%s · ⚠ %v", size, err)
 			return
 		}
-		it.detail = msg("z3ds.row", size, humanSize(int64(h.Size)))
+		defer z.Close()
+		h := z.Header()
+		it.detail = with3DSGame(it, z, z.Size(), h.Type, msg("z3ds.row", size, humanSize(int64(h.Size))))
 		return
 	}
 	img, ok := z3ds.Detect(f)
@@ -52,10 +61,28 @@ func describe3DS(it *convItem, size string) {
 		return
 	}
 	it.kind, it.ok = img.Type, true
-	it.detail = msg("sz.row", size)
+	detail := msg("sz.row", size)
 	if img.Encrypted {
-		it.detail = msg("z3ds.encrypted", size)
+		detail = msg("z3ds.encrypted", size)
 	}
+	it.detail = with3DSGame(it, f, st.Size(), img.Type, detail)
+}
+
+// with3DSGame reads the code, title and icon of a 3DS image of type t: the
+// icon goes next to the row, the code and title before detail.
+func with3DSGame(it *convItem, r io.ReaderAt, size int64, t string, detail fmt.Stringer) fmt.Stringer {
+	info, _ := ctr.Read(r, size, t)
+	it.icon = info.Icon
+	var game []string
+	for _, s := range []string{info.Code, info.Title} {
+		if s != "" {
+			game = append(game, s)
+		}
+	}
+	if len(game) == 0 {
+		return detail
+	}
+	return lazyf("%s · %s", strings.Join(game, " · "), detail)
 }
 
 // z3dsName is the name of the Z3DS file of a 3DS image of type t.

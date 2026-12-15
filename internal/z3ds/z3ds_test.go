@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"hash/crc32"
+	"io"
 	"math/rand/v2"
 	"os"
 	"os/exec"
@@ -226,5 +227,35 @@ func TestDetect(t *testing.T) {
 	ncch[0x188+7] = 0x04
 	if img, ok := Detect(bytes.NewReader(ncch)); !ok || img.Type != NCCH || img.Encrypted {
 		t.Errorf("NCCH: %+v %v", img, ok)
+	}
+}
+
+func TestReader(t *testing.T) {
+	img := fakeCart(5*FrameSize+999, true)
+	p := compress(t, img, NCSD)
+	f, _ := os.Open(p)
+	defer f.Close()
+	st, _ := f.Stat()
+	z, err := NewReader(f, st.Size())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	r := rand.New(rand.NewPCG(5, 6))
+	for range 200 {
+		off := r.IntN(len(img))
+		n := r.IntN(3 * FrameSize)
+		buf := make([]byte, n)
+		got, err := z.ReadAt(buf, int64(off))
+		want := min(n, len(img)-off)
+		if got != want || !bytes.Equal(buf[:got], img[off:off+got]) {
+			t.Fatalf("ReadAt(%d, %d) = %d, %v", n, off, got, err)
+		}
+		if want < n && err != io.EOF {
+			t.Fatalf("no EOF at the end: %v", err)
+		}
+	}
+	if img, ok := Detect(z); !ok || img.Type != NCSD {
+		t.Errorf("Detect through the reader: %+v", img)
 	}
 }
