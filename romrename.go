@@ -313,8 +313,14 @@ func (t *convTab) renameRoms(u *ui) {
 func missingLists(db *nointro.DB, roms []romFile) []string {
 	var missing []string
 	for _, r := range roms {
-		if s := nointro.SystemOf(r.ext()); s != "" && r.files == 1 && !db.Has(s) && !slices.Contains(missing, s) {
-			missing = append(missing, s)
+		s := nointro.SystemOf(r.ext())
+		if s == "" || r.files != 1 {
+			continue
+		}
+		for _, l := range nointro.Lists(s) {
+			if !db.Has(l) && !slices.Contains(missing, l) {
+				missing = append(missing, l)
+			}
 		}
 	}
 	return missing
@@ -390,6 +396,8 @@ func romGame(ctx context.Context, u *ui, db *nointro.DB, r *romFile) (nointro.Ma
 		return nointro.Match{}, i18n.M("rrename.skip_empty", base)
 	case r.files > 1:
 		return nointro.Match{}, i18n.M("rrename.skip_set", base, r.files)
+	case r.inner == "" && is3DS(r.item.path):
+		return game3DS(db, r.item.path)
 	}
 	progress := func(done int64) {
 		u.setProgress(float64(done) / float64(max(r.size, 1)))

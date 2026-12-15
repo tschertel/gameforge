@@ -43,6 +43,12 @@ var Systems = []System{
 	{"SNES", "Nintendo - Super Nintendo Entertainment System", []string{".sfc", ".smc", ".swc", ".fig"}},
 	{"Nintendo 64", "Nintendo - Nintendo 64", []string{".z64", ".v64", ".n64"}},
 	{"Nintendo DS", "Nintendo - Nintendo DS", []string{".nds"}},
+	// 3DS images are found by their product code, not their CRC: the lists
+	// hash encrypted, untrimmed dumps. Games sold only on the eShop and
+	// those only for the New 3DS have lists of their own.
+	{"Nintendo 3DS", "Nintendo - Nintendo 3DS", []string{".3ds", ".cci", ".cxi", ".cia", ".zcci", ".zcxi", ".zcia"}},
+	{"Nintendo 3DS (Digital)", "Nintendo - Nintendo 3DS (Digital)", nil},
+	{"New Nintendo 3DS", "Nintendo - New Nintendo 3DS", nil},
 	{"Virtual Boy", "Nintendo - Virtual Boy", []string{".vb", ".vboy"}},
 	{"Pokémon Mini", "Nintendo - Pokemon Mini", []string{".min"}},
 	{"Mega Drive", "Sega - Mega Drive - Genesis", []string{".md", ".gen", ".smd"}},
@@ -88,6 +94,18 @@ func SystemOf(ext string) string {
 // emulator's short names ("mslug.neo"), so the ROMs take the games' names.
 var libretroLists = map[string]bool{"Neo Geo": true}
 
+// ThreeDS are the consoles whose lists a 3DS image is looked up in.
+var ThreeDS = []string{"Nintendo 3DS", "Nintendo 3DS (Digital)", "New Nintendo 3DS"}
+
+// Lists are the consoles whose lists a ROM of system needs: system, or
+// all of ThreeDS for a 3DS image.
+func Lists(system string) []string {
+	if system == ThreeDS[0] {
+		return ThreeDS
+	}
+	return []string{system}
+}
+
 func systemOf(name string) (System, bool) {
 	for _, s := range Systems {
 		if s.Name == name {
@@ -99,10 +117,11 @@ func systemOf(name string) (System, bool) {
 
 // Game is a ROM in a database.
 type Game struct {
-	Name  string // No-Intro name, without extension, e.g. "Tetris (World) (Rev 1)"
-	Size  int64
-	CRC   uint32
-	Short string // in libretro's own lists, the emulator's short name, e.g. "mslug"
+	Name   string // No-Intro name, without extension, e.g. "Tetris (World) (Rev 1)"
+	Size   int64
+	CRC    uint32
+	Short  string // in libretro's own lists, the emulator's short name, e.g. "mslug"
+	Serial string // product code, if the list gives one, e.g. "CTR-P-AREE"
 }
 
 // List is the database of one console.
@@ -118,8 +137,9 @@ type DB struct {
 	Downloaded time.Time
 	Lists      map[string]*List // by console
 
-	index map[uint32][]ref
-	short map[string]map[string]string // console → short name → game name
+	index  map[uint32][]ref
+	short  map[string]map[string]string // console → short name → game name
+	serial map[string][]ref
 }
 
 type ref struct {
@@ -167,9 +187,13 @@ func New(lists map[string]*List) *DB {
 func (db *DB) build() {
 	db.index = map[uint32][]ref{}
 	db.short = map[string]map[string]string{}
+	db.serial = map[string][]ref{}
 	for s, l := range db.Lists {
 		for i, g := range l.Games {
 			db.index[g.CRC] = append(db.index[g.CRC], ref{s, i})
+			if g.Serial != "" {
+				db.serial[g.Serial] = append(db.serial[g.Serial], ref{s, i})
+			}
 			if g.Short != "" {
 				if db.short[s] == nil {
 					db.short[s] = map[string]string{}
@@ -241,6 +265,24 @@ func (db *DB) Find(crc uint32, size int64, system string) []Match {
 	return append(first, rest...)
 }
 
+// BySerial returns the games of all databases with this product code
+// (case is ignored), each name once.
+func (db *DB) BySerial(code string) []Match {
+	if db == nil || code == "" {
+		return nil
+	}
+	var out []Match
+	seen := map[string]bool{}
+	for _, r := range db.serial[strings.ToUpper(code)] {
+		g := db.Lists[r.system].Games[r.game]
+		if !seen[g.Name] {
+			seen[g.Name] = true
+			out = append(out, Match{r.system, g.Name})
+		}
+	}
+	return out
+}
+
 // Download fetches the databases of the consoles and returns them merged
 // with old (which may be nil). Files that did not change since old are
 // not downloaded again.
@@ -301,7 +343,7 @@ func Parse(r io.Reader) (*List, error) { return parse(r, false) }
 // name of its game instead.
 func parse(r io.Reader, gameNames bool) (*List, error) {
 	l := &List{}
-	game := ""
+	game, serial := "", ""
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64<<10), 1<<20)
 	inGame := false
@@ -309,9 +351,11 @@ func parse(r io.Reader, gameNames bool) (*List, error) {
 		line := strings.TrimSpace(sc.Text())
 		switch {
 		case line == "game (":
-			inGame, game = true, ""
+			inGame, game, serial = true, "", ""
 		case inGame && strings.HasPrefix(line, "name "):
 			game = datfile.Unquote(line[len("name "):])
+		case inGame && strings.HasPrefix(line, "serial "):
+			serial = strings.ToUpper(datfile.Unquote(line[len("serial "):]))
 		case line == ")":
 			inGame = false
 		case strings.HasPrefix(line, "version ") && !inGame:
@@ -338,7 +382,7 @@ func parse(r io.Reader, gameNames bool) (*List, error) {
 				name = strings.NewReplacer(" / ", " - ", " _ ", " - ").Replace(game)
 			}
 			if name != "" {
-				l.Games = append(l.Games, Game{Name: name, Size: size, CRC: uint32(crc), Short: short})
+				l.Games = append(l.Games, Game{Name: name, Size: size, CRC: uint32(crc), Short: short, Serial: serial})
 			}
 		}
 	}

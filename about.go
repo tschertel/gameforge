@@ -133,7 +133,8 @@ import (
 // files and folders without the app's name (and still removes the old
 // unpack folders). 2.25.0 compresses Nintendo 3DS images in the ROMs tab
 // and CIA files to Z3DS (.zcci, .zcxi, .z3dsx, .zcia), Azahar's format,
-// and decompresses them; the rows show each game's icon, code and title.
+// and decompresses them; the rows show each game's icon, code and title,
+// and Rename names them from No-Intro's 3DS lists by their product code.
 const appVersion = "2.25.0"
 
 // repoURL is the project's page, with the source code and the releases.

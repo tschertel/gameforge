@@ -2605,6 +2605,20 @@ var messages = map[string]msg{
 		"    %s : absent de la base No-Intro (hack, traduction, homebrew ou mauvais dump ?)",
 		"    %s: no está en la base de No-Intro (¿hack, traducción, homebrew o dump defectuoso?)",
 	},
+	"rrename.skip_nocode": {
+		"    %s: no product code to look up (an encrypted CIA or a homebrew program?)",
+		"    %s: sem código do jogo para procurar (CIA criptografado ou programa homebrew?)",
+		"    %s: kein Produktcode zum Nachschlagen (verschlüsselte CIA oder Homebrew-Programm?)",
+		"    %s : pas de code produit à chercher (CIA chiffré ou programme homebrew ?)",
+		"    %s: sin código de producto que buscar (¿CIA cifrado o programa homebrew?)",
+	},
+	"rrename.skip_code": {
+		"    %s: %s is not in the No-Intro lists",
+		"    %s: %s não está nas listas do No-Intro",
+		"    %s: %s steht nicht in den No-Intro-Listen",
+		"    %s : %s n'est pas dans les listes No-Intro",
+		"    %s: %s no está en las listas de No-Intro",
+	},
 	"rrename.skip_nodb": {
 		"    %s: no No-Intro database for %s",
 		"    %s: sem a base do No-Intro para %s",

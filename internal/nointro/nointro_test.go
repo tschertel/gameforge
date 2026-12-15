@@ -165,7 +165,13 @@ func TestRealDats(t *testing.T) {
 			t.Errorf("%s: %v", s.Name, err)
 			continue
 		}
-		t.Logf("%s: %d ROMs, %s", s.Name, len(l.Games), l.Version)
+		serials := 0
+		for _, g := range l.Games {
+			if g.Serial != "" {
+				serials++
+			}
+		}
+		t.Logf("%s: %d ROMs (%d with a product code), %s", s.Name, len(l.Games), serials, l.Version)
 	}
 }
 
@@ -277,4 +283,53 @@ func TestSMDAndPCEHeader(t *testing.T) {
 func fileOf(system string) string {
 	s, _ := systemOf(system)
 	return s.File
+}
+
+// TestSerial: 3DS games are found by their product code; revisions share
+// one, and the lists of a 3DS image include the eShop and New 3DS ones.
+func TestSerial(t *testing.T) {
+	dat := `clrmamepro (
+	version "2026.11.14"
+)
+
+game (
+	name "Super Mario 3D Land (USA) (En,Fr,Es)"
+	serial "CTR-P-AREE"
+	rom ( name "Super Mario 3D Land (USA) (En,Fr,Es).3ds" size 536870912 crc AF06ABE0 serial "CTR-P-AREE" )
+)
+
+game (
+	name "Super Mario 3D Land (USA) (En,Fr,Es) (Rev 1)"
+	serial "CTR-P-AREE"
+	rom ( name "Super Mario 3D Land (USA) (En,Fr,Es) (Rev 1).3ds" size 536870912 crc A1FD8DF5 serial "CTR-P-AREE" )
+)
+
+game (
+	name "Metroid - Samus Returns (USA) (En,Fr,Es)"
+	serial "ctr-p-a9ae"
+	rom ( name "Metroid - Samus Returns (USA) (En,Fr,Es).3ds" size 4294967296 crc 12345678 )
+)
+`
+	l, err := Parse(strings.NewReader(dat))
+	if err != nil {
+		t.Fatal(err)
+	}
+	db := New(map[string]*List{"Nintendo 3DS": l})
+	if m := db.BySerial("CTR-P-A9AE"); len(m) != 1 || m[0].Name != "Metroid - Samus Returns (USA) (En,Fr,Es)" || m[0].System != "Nintendo 3DS" {
+		t.Errorf("Metroid: %+v", m)
+	}
+	if m := db.BySerial("ctr-p-aree"); len(m) != 2 {
+		t.Errorf("Super Mario 3D Land: %+v", m)
+	}
+	if m := db.BySerial("CTR-P-XXXX"); len(m) != 0 {
+		t.Errorf("unknown: %+v", m)
+	}
+	for _, ext := range []string{".3ds", ".CIA", ".zcci"} {
+		if s := SystemOf(ext); s != "Nintendo 3DS" || len(Lists(s)) != 3 {
+			t.Errorf("%s: %q %v", ext, s, Lists(s))
+		}
+	}
+	if l := Lists("SNES"); len(l) != 1 || l[0] != "SNES" {
+		t.Errorf("SNES lists %v", l)
+	}
 }

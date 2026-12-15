@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"gameforge/internal/config"
+	"gameforge/internal/nointro"
 	"gameforge/internal/z3ds"
 )
 
@@ -138,5 +139,62 @@ func TestCIAInROMsTab(t *testing.T) {
 	}
 	if back, _ := os.ReadFile(src); !bytes.Equal(back, img) {
 		t.Fatal("the decompressed CIA differs")
+	}
+}
+
+// TestRename3DS: a 3DS image is named by its product code; of two
+// revisions, the one the file's name starts with wins.
+func TestRename3DS(t *testing.T) {
+	dir := t.TempDir()
+	img := fake3DS()
+	copy(img[0x4150:], "CTR-P-AREE")
+	list := &nointro.List{Games: []nointro.Game{
+		{Name: "Super Mario 3D Land (USA) (En,Fr,Es)", Serial: "CTR-P-AREE"},
+		{Name: "Super Mario 3D Land (USA) (En,Fr,Es) (Rev 1)", Serial: "CTR-P-AREE"},
+		{Name: "Metroid - Samus Returns (USA) (En,Fr,Es)", Serial: "CTR-P-A9AE"},
+	}}
+	eshop := &nointro.List{Games: []nointro.Game{
+		{Name: "Super Mario 3D Land (USA) (Legit CIA)", Serial: "CTR-P-AREE"},
+		{Name: "10-in-1 - Arcade Collection (USA) (eShop)", Serial: "CTR-N-JAQE"},
+	}}
+	db := nointro.New(map[string]*nointro.List{"Nintendo 3DS": list, "Nintendo 3DS (Digital)": eshop})
+	for _, c := range []struct{ file, want string }{
+		{"Super Mario 3D Land (USA) (En,Fr,Es) (Rev 1)-decrypted.3ds", "Super Mario 3D Land (USA) (En,Fr,Es) (Rev 1)"},
+		{"Super Mario 3D Land (USA) (En,Fr,Es)-decrypted.3ds", "Super Mario 3D Land (USA) (En,Fr,Es)"},
+		{"sm3dl.3ds", ""}, // two revisions, nothing to choose by
+	} {
+		p := filepath.Join(dir, c.file)
+		os.WriteFile(p, img, 0o644)
+		m, skip := game3DS(db, p)
+		if m.Name != c.want || (c.want == "") != (skip != nil) {
+			t.Errorf("%s: %q, %v", c.file, m.Name, skip)
+		}
+	}
+	// A game sold only on the eShop.
+	copy(img[0x4150:], "CTR-N-JAQE")
+	p := filepath.Join(dir, "arcade.cia")
+	os.WriteFile(p, img, 0o644)
+	if m, skip := game3DS(db, p); m.Name != "10-in-1 - Arcade Collection (USA) (eShop)" {
+		t.Errorf("eShop: %q, %v", m.Name, skip)
+	}
+	// Through a .zcci.
+	copy(img[0x4150:], "CTR-P-A9AE")
+	src := filepath.Join(dir, "metroid.3ds")
+	os.WriteFile(src, img, 0o644)
+	out := filepath.Join(dir, "metroid.zcci")
+	if _, _, err := writeZ3DS(context.Background(), src, z3ds.NCSD, out, func(bool, int64, int64) {}); err != nil {
+		t.Fatal(err)
+	}
+	if m, skip := game3DS(db, out); m.Name != "Metroid - Samus Returns (USA) (En,Fr,Es)" {
+		t.Errorf("zcci: %q, %v", m.Name, skip)
+	}
+	// Not in the lists, and no lists.
+	copy(img[0x4150:], "CTR-P-ZZZZ")
+	os.WriteFile(src, img, 0o644)
+	if m, skip := game3DS(db, src); m.Name != "" || skip == nil || !strings.Contains(skip.String(), "CTR-P-ZZZZ") {
+		t.Errorf("unknown: %q, %v", m.Name, skip)
+	}
+	if _, skip := game3DS(nil, src); skip == nil || !strings.Contains(skip.String(), "Nintendo 3DS") {
+		t.Errorf("no lists: %v", skip)
 	}
 }

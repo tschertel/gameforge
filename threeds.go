@@ -7,12 +7,14 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
 	"gameforge/internal/brand"
 	"gameforge/internal/ctr"
 	"gameforge/internal/i18n"
+	"gameforge/internal/nointro"
 	"gameforge/internal/z3ds"
 )
 
@@ -191,4 +193,81 @@ var z3dsJob = romJob{
 		return nil
 	},
 	empty: "z3ds.empty", confirm: "z3ds.confirm", detail: "z3ds.confirm.detail", done: "n64.converted", summary: "z3ds.summary",
+}
+
+// code3DS reads the product code of a 3DS image or Z3DS file.
+func code3DS(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return "", err
+	}
+	var r io.ReaderAt = f
+	size := st.Size()
+	if hasExt(path, z3dsExts) {
+		z, err := z3ds.NewReader(f, size)
+		if err != nil {
+			return "", err
+		}
+		defer z.Close()
+		r, size = z, z.Size()
+	}
+	img, ok := z3ds.Detect(r)
+	if !ok {
+		return "", nil
+	}
+	info, err := ctr.Read(r, size, img.Type)
+	return info.Code, err
+}
+
+// game3DS finds a 3DS image in the No-Intro lists by its product code.
+// The lists hash encrypted, untrimmed dumps, so the CRC of a decrypted or
+// trimmed one (or of a Z3DS file) would never match. A retail game is
+// also in the eShop list, as "(Legit CIA)": the cartridge lists come
+// first, the eShop one is for games sold only there. When a code still has
+// several games (revisions), the one whose name the file's starts with
+// wins: "Game (USA) (Rev 1)-decrypted.3ds" is Rev 1.
+func game3DS(db *nointro.DB, path string) (nointro.Match, fmt.Stringer) {
+	base := filepath.Base(path)
+	code, err := code3DS(path)
+	switch {
+	case err != nil:
+		return nointro.Match{}, i18n.M("drename.skip_error", base, err)
+	case code == "":
+		return nointro.Match{}, i18n.M("rrename.skip_nocode", base)
+	}
+	matches := db.BySerial(code)
+	if len(matches) == 0 {
+		if !db.Has(nointro.ThreeDS[0]) {
+			return nointro.Match{}, i18n.M("rrename.skip_nodb", base, nointro.ThreeDS[0])
+		}
+		return nointro.Match{}, i18n.M("rrename.skip_code", base, code)
+	}
+	if cart := slices.DeleteFunc(slices.Clone(matches), func(m nointro.Match) bool {
+		return m.System == nointro.ThreeDS[1]
+	}); len(cart) > 0 {
+		matches = cart
+	}
+	if len(matches) == 1 {
+		return matches[0], nil
+	}
+	stem := strings.TrimSuffix(base, filepath.Ext(base))
+	best := -1
+	for i, m := range matches {
+		if strings.HasPrefix(stem, fileSafe(m.Name)) && (best < 0 || len(m.Name) > len(matches[best].Name)) {
+			best = i
+		}
+	}
+	if best >= 0 {
+		return matches[best], nil
+	}
+	var names []string
+	for _, m := range matches {
+		names = append(names, m.Name)
+	}
+	return nointro.Match{}, i18n.M("rrename.skip_ambiguous", base, strings.Join(names, " / "))
 }
