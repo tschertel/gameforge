@@ -587,6 +587,9 @@ func (t *convTab) setBusy(u *ui, busy bool) {
 			enable(c, !busy)
 		}
 	}
+	if t.conv.id == "7z" {
+		updateFormatBox(t, busy)
+	}
 	enable(t.runBtn, !busy && len(t.checkedItems()) > 0)
 	if t.backBtn != nil {
 		enable(t.backBtn, !busy && len(t.backItems()) > 0)

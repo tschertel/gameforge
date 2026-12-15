@@ -2121,6 +2121,13 @@ var messages = map[string]msg{
 		"ZIP (ouvert par plus d'émulateurs)",
 		"ZIP (lo abren más emuladores)",
 	},
+	"sz.format.3ds": {
+		"Nintendo 3DS → Z3DS",
+		"Nintendo 3DS → Z3DS",
+		"Nintendo 3DS → Z3DS",
+		"Nintendo 3DS → Z3DS",
+		"Nintendo 3DS → Z3DS",
+	},
 	"sz.format.tip": {
 		"7z files are smaller, but some emulators that list 7z crash or fail on it. ZIP files are about 15 to 35 percent larger, much faster to write, and open in almost every emulator. With ZIP, 7z files in the list become ZIPs with the same files and dates, and ZIP files are left as they are. Nintendo 3DS images always become Z3DS.",
 		"Arquivos 7z são menores, mas alguns emuladores que dizem aceitar 7z travam ou falham com ele. Arquivos ZIP são uns 15 a 35 por cento maiores, muito mais rápidos de gravar e abrem em quase todo emulador. Com ZIP, os arquivos 7z da lista viram ZIP com os mesmos arquivos e datas, e os ZIP ficam como estão. Imagens de Nintendo 3DS sempre viram Z3DS.",

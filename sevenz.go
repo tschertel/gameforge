@@ -67,8 +67,10 @@ var removeMu sync.Mutex
 
 // sevenZip holds the 7z tab's choices; ui is set when the tab is built.
 var sevenZip struct {
-	ui      *ui
-	deleteV *VariableOpt
+	ui        *ui
+	deleteV   *VariableOpt
+	formatBox *TComboboxWidget // 7z or ZIP
+	note3DS   *TLabelWidget    // shown when the list holds 3DS games
 }
 
 // isROMFile tells the files the ROMs tab lists: cartridge ROMs of the
@@ -404,9 +406,35 @@ func formatBox(u *ui, parent *TFrameWidget) *TFrameWidget {
 	}))
 	setTooltip(label, T("sz.format.tip"))
 	setTooltip(box, T("sz.format.tip"))
+	note := f.TLabel()
+	sevenZip.formatBox, sevenZip.note3DS = box, note
 	Grid(label, Row(0), Column(0), Sticky("w"))
 	Grid(box, Row(0), Column(1), Sticky("w"), Padx("1m"))
+	Grid(note, Row(0), Column(2), Sticky("w"), Padx("3m 0"))
 	return f
+}
+
+// updateFormatBox shows "Nintendo 3DS → Z3DS" next to the archive choice
+// when the list holds 3DS games, which always become Z3DS, and disables
+// the choice when no file in the list uses it.
+func updateFormatBox(t *convTab, busy bool) {
+	if sevenZip.formatBox == nil {
+		return
+	}
+	threeDS, others := 0, 0
+	for _, it := range t.items {
+		if is3DS(it.path) {
+			threeDS++
+		} else {
+			others++
+		}
+	}
+	enableCombo(sevenZip.formatBox, !busy && (others > 0 || threeDS == 0))
+	note := ""
+	if threeDS > 0 {
+		note = T("sz.format.3ds")
+	}
+	sevenZip.note3DS.Configure(Txt(note))
 }
 
 // writeSevenZip writes the archive for one file: the file itself, or the
