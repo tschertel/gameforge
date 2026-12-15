@@ -168,18 +168,30 @@ func (info *Info) fromSMDH(b []byte) {
 	}
 	for _, lang := range languages {
 		t := b[8+lang*0x200:]
-		// The short title; the long one, its lines joined, if it is empty.
-		title := utf16le(t[:0x80])
+		// The long title, its lines joined by " - " as for the DS; the short
+		// one, which some games abbreviate ("SM: EOT"), if it is empty.
+		title := lines(utf16le(t[0x80:0x180]), " - ")
 		if title == "" {
-			title = strings.Join(strings.Fields(strings.ReplaceAll(utf16le(t[0x80:0x180]), "\n", " - ")), " ")
+			title = lines(utf16le(t[:0x80]), " ")
 		}
 		if title != "" {
 			info.Title = title
 			break
 		}
 	}
-	info.Title = strings.Join(strings.Fields(strings.ReplaceAll(info.Title, "\n", " ")), " ")
 	info.Icon, _ = gameart.SMDH(b)
+}
+
+// lines joins the non-empty lines of s with sep, each with its spaces
+// tidied.
+func lines(s, sep string) string {
+	var out []string
+	for _, l := range strings.Split(s, "\n") {
+		if l = strings.Join(strings.Fields(l), " "); l != "" {
+			out = append(out, l)
+		}
+	}
+	return strings.Join(out, sep)
 }
 
 // utf16le decodes a zero-ended UTF-16LE string.

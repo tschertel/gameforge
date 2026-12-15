@@ -16,13 +16,17 @@ import (
 	"gameforge/internal/z3ds"
 )
 
-// smdh is an SMDH whose English title is title and whose large icon is
-// white with a red pixel at (9, 2).
+// smdh is an SMDH whose English long title is title, with a short one
+// that must not be used, and whose large icon is white with a red pixel at
+// (9, 2).
 func smdh(title string) []byte {
 	b := make([]byte, gameart.SMDHSize)
 	copy(b, "SMDH")
-	for i, c := range utf16.Encode([]rune(title)) {
+	for i, c := range utf16.Encode([]rune("SHORT")) {
 		binary.LittleEndian.PutUint16(b[8+1*0x200+2*i:], c)
+	}
+	for i, c := range utf16.Encode([]rune(title)) {
+		binary.LittleEndian.PutUint16(b[8+1*0x200+0x80+2*i:], c)
 	}
 	for i := range 48 * 48 {
 		binary.LittleEndian.PutUint16(b[0x24C0+2*i:], 0xFFFF)
@@ -136,9 +140,9 @@ func Test3DSX(t *testing.T) {
 	binary.LittleEndian.PutUint16(img[4:], 0x2C)
 	binary.LittleEndian.PutUint32(img[0x20:], 0x100)
 	binary.LittleEndian.PutUint32(img[0x24:], gameart.SMDHSize)
-	copy(img[0x100:], smdh("Homebrew"))
+	copy(img[0x100:], smdh("Spider-Man\nEdge of  Time\n"))
 	info, err := Read(bytes.NewReader(img), int64(len(img)), z3ds.DSX)
-	if err != nil || info.Title != "Homebrew" {
+	if err != nil || info.Title != "Spider-Man - Edge of Time" {
 		t.Fatalf("%+v %v", info, err)
 	}
 	checkIcon(t, info.Icon)

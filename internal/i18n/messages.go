@@ -2038,11 +2038,11 @@ var messages = map[string]msg{
 		"⇄ %s → %s",
 	},
 	"z3ds.row": {
-		"Z3DS · %s (%s uncompressed)",
-		"Z3DS · %s (%s sem compressão)",
-		"Z3DS · %s (%s unkomprimiert)",
-		"Z3DS · %s (%s non compressé)",
-		"Z3DS · %s (%s sin comprimir)",
+		"%s (%s uncompressed)",
+		"%s (%s sem compressão)",
+		"%s (%s unkomprimiert)",
+		"%s (%s non compressé)",
+		"%s (%s sin comprimir)",
 	},
 	"z3ds.not_3ds": {
 		"%s · ⚠ not a 3DS image (no NCSD, NCCH, 3DSX or CIA header)",
