@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"runtime"
 	"testing"
+
+	"gameforge/internal/brand"
 )
 
 func TestNewer(t *testing.T) {
@@ -25,7 +27,8 @@ func TestNewer(t *testing.T) {
 
 func TestLatest(t *testing.T) {
 	agent := ""
-	body := `{"tag_name":"v2.12.0","html_url":"https://github.com/tschertel/gameforge/releases/tag/v2.12.0","assets":[]}`
+	page := brand.RepoURL + "/releases/tag/v2.12.0"
+	body := `{"tag_name":"v2.12.0","html_url":"` + page + `","assets":[]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		agent = r.Header.Get("User-Agent")
 		w.Write([]byte(body))
@@ -37,10 +40,10 @@ func TestLatest(t *testing.T) {
 	defer func() { CountURL, URL = oldCount, old }()
 
 	r, err := Latest(context.Background(), "2.11.0")
-	if err != nil || r.Version != "2.12.0" || r.Page != "https://github.com/tschertel/gameforge/releases/tag/v2.12.0" {
+	if err != nil || r.Version != "2.12.0" || r.Page != page {
 		t.Errorf("got %+v, %v", r, err)
 	}
-	if agent != "GameForge/2.11.0" {
+	if agent != brand.Name+"/2.11.0" {
 		t.Errorf("User-Agent %q", agent)
 	}
 	// A page outside GitHub is not offered as a link.
@@ -62,7 +65,7 @@ func TestLatest(t *testing.T) {
 // asked first; GitHub gets only the User-Agent, and is asked when the server
 // fails.
 func TestCountURL(t *testing.T) {
-	body := `{"tag_name":"v2.23.0","html_url":"https://github.com/tschertel/gameforge/releases/tag/v2.23.0"}`
+	body := `{"tag_name":"v2.23.0","html_url":"` + brand.RepoURL + `/releases/tag/v2.23.0"}`
 	var counted, github string
 	count := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		counted = r.URL.RawQuery
@@ -89,7 +92,7 @@ func TestCountURL(t *testing.T) {
 	if r, err := Latest(context.Background(), "2.22.0"); err != nil || r.Version != "2.23.0" {
 		t.Fatalf("without the server: %+v, %v", r, err)
 	}
-	if github != "|GameForge/2.22.0" {
+	if github != "|"+brand.Name+"/2.22.0" {
 		t.Errorf("GitHub got %q", github)
 	}
 }

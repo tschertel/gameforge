@@ -170,16 +170,21 @@ func TestDiscArchives(t *testing.T) {
 // (another conversion may be using them).
 func TestRemoveStaleTemp(t *testing.T) {
 	dir := t.TempDir()
-	old, fresh := filepath.Join(dir, ".gameforge-1"), filepath.Join(dir, ".gameforge-2")
-	for _, p := range []string{old, fresh} {
+	old, fresh := filepath.Join(dir, unpackPrefix+"1"), filepath.Join(dir, unpackPrefix+"2")
+	older := filepath.Join(dir, oldUnpackPrefix+"1")
+	for _, p := range []string{old, fresh, older} {
 		os.MkdirAll(p, 0o755)
 		os.WriteFile(filepath.Join(p, "disc.bin"), []byte("x"), 0o644)
 	}
 	day := time.Now().Add(-25 * time.Hour)
 	os.Chtimes(old, day, day)
+	os.Chtimes(older, day, day)
 	removeStaleTemp(dir)
 	if _, err := os.Stat(old); err == nil {
 		t.Error("the old folder is still there")
+	}
+	if _, err := os.Stat(older); err == nil {
+		t.Error("the old folder of an older version is still there")
 	}
 	if _, err := os.Stat(fresh); err != nil {
 		t.Error("the new folder was removed")

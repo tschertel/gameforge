@@ -12,7 +12,7 @@ func TestRemoveOriginal(t *testing.T) {
 	if os.Getenv("TRASHTEST") == "" {
 		t.Skip("TRASHTEST not set")
 	}
-	p := filepath.Join(t.TempDir(), "gameforge trash test ✓.txt")
+	p := filepath.Join(t.TempDir(), "trash test ✓.txt")
 	if err := os.WriteFile(p, []byte("test"), 0o644); err != nil {
 		t.Fatal(err)
 	}

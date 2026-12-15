@@ -67,7 +67,7 @@ func TestROMTools(t *testing.T) {
 	for _, p := range []string{smc, pce} {
 		dst := headerJob.target(p)
 		if dst == p {
-			dst = p + ".gameforge.tmp"
+			dst = p + ".rewrite.tmp"
 		}
 		if err := headerJob.write(ctx, p, dst, nil); err != nil {
 			t.Fatal(err)

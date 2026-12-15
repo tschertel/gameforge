@@ -16,7 +16,7 @@ import (
 
 // Run Tk on the main OS thread, in an isolated process with no user files.
 func TestMain(m *testing.M) {
-	if os.Getenv("GAMEFORGE_GUI_CHILD") == "1" {
+	if os.Getenv("APP_GUI_CHILD") == "1" {
 		InitializeExtension("eval")
 		if err := checkGUI(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -28,13 +28,13 @@ func TestMain(m *testing.M) {
 }
 
 func TestGUI(t *testing.T) {
-	if os.Getenv("GAMEFORGE_GUI_TESTS") != "1" {
-		t.Skip("set GAMEFORGE_GUI_TESTS=1 in a desktop session")
+	if os.Getenv("APP_GUI_TESTS") != "1" {
+		t.Skip("set APP_GUI_TESTS=1 in a desktop session")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^$")
-	cmd.Env = append(os.Environ(), "GAMEFORGE_GUI_CHILD=1")
+	cmd.Env = append(os.Environ(), "APP_GUI_CHILD=1")
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("GUI regression: %v\n%s", err, output)

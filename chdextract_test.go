@@ -18,7 +18,7 @@ import (
 func TestExtractCHD(t *testing.T) {
 	i18n.Set("en")
 	dir := t.TempDir()
-	iso := bytes.Repeat([]byte("GameForge"), 2048*100/9+1)[:2048*100]
+	iso := bytes.Repeat([]byte("disc data"), 2048*100/9+1)[:2048*100]
 	in := filepath.Join(dir, "game.iso")
 	os.WriteFile(in, iso, 0o644)
 	dvd, cd := filepath.Join(dir, "dvd.chd"), filepath.Join(dir, "cd.chd")
@@ -75,7 +75,7 @@ func TestDiscsCSO(t *testing.T) {
 	i18n.Set("en")
 	defer func() { isoTarget = "" }()
 	dir := t.TempDir()
-	iso := bytes.Repeat([]byte("GameForge CSO "), 2048*300/14+1)[:2048*300]
+	iso := bytes.Repeat([]byte("disc data CSO "), 2048*300/14+1)[:2048*300]
 	in := filepath.Join(dir, "game.iso")
 	os.WriteFile(in, iso, 0o644)
 	u, back := &ui{cfg: &config.Config{}}, chdConverter.back

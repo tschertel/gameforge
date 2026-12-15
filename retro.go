@@ -17,7 +17,6 @@ import (
 	. "modernc.org/tk9.0"
 
 	"gameforge/internal/arcade"
-	"gameforge/internal/brand"
 	"gameforge/internal/nointro"
 	"gameforge/internal/retroach"
 	"gameforge/internal/sevenzip"
@@ -511,7 +510,7 @@ func romReader(ctx context.Context, r romFile) (io.ReaderAt, int64, func(), erro
 			return &mem, nil
 		}
 		var err error
-		tmp, err = os.CreateTemp("", brand.ID+"-*.rom")
+		tmp, err = os.CreateTemp("", "rom-*.rom")
 		return tmp, err
 	}
 	cleanup := func() {

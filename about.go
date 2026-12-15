@@ -129,8 +129,10 @@ import (
 // the first start of each day (week, month), not 24 hours after the last
 // check; the look for old lists follows the same days. 2.24.3 keeps the
 // settings in config.json (an older gameforge.json is renamed) and takes
-// the app's name from one place, internal/brand.
-const appVersion = "2.24.3"
+// the app's name from one place, internal/brand. 2.24.4 names its temporary
+// files and folders without the app's name (and still removes the old
+// unpack folders).
+const appVersion = "2.24.4"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL

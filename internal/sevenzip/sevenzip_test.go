@@ -25,7 +25,7 @@ func testFiles() []file {
 	for i := range random {
 		random[i] = byte(rnd.Uint32())
 	}
-	text := bytes.Repeat([]byte("GameForge 7z test line, compressible. "), 80_000)
+	text := bytes.Repeat([]byte("A 7z test line, compressible. "), 80_000)
 	return []file{
 		{"game.rom", text},
 		{"sub/ação ✓.bin", random},
