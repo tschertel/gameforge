@@ -2,6 +2,11 @@
 
 All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.24.3] - 2026-12-15
+
+### Changed
+- The settings file is named `config.json`. An older `gameforge.json` (or `nspmerge.json`) next to the app, or in the user's config folder, is renamed to it at the first start, with every setting kept.
+
 ## [2.24.2] - 2026-12-13
 
 ### Fixed
@@ -401,6 +406,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.24.3]: https://github.com/tschertel/gameforge/releases/tag/v2.24.3
 [2.24.2]: https://github.com/tschertel/gameforge/releases/tag/v2.24.2
 [2.24.1]: https://github.com/tschertel/gameforge/releases/tag/v2.24.1
 [2.24.0]: https://github.com/tschertel/gameforge/releases/tag/v2.24.0
