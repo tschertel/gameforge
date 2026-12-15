@@ -10,9 +10,9 @@
 
 ![The Nintendo Switch tab](docs/images/en/switch.png)
 
-Current version: **2.24.4**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
+Current version: **2.25.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
-> **New in 2.24: RetroAchievements for arcade.** The ROMs tab checks your FBNeo, MAME, NAOMI and Atomiswave sets against RetroAchievements' Arcade list, as it does for consoles. The Discs tab can delete the original images (CUE/BIN, GDI, ISO…) after a verified conversion, as the ROMs tab does after compressing.
+> **New in 2.25: Nintendo 3DS for Azahar.** The ROMs tab compresses 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`) to Z3DS (`.zcci`…), the format Azahar plays without unpacking, and turns Z3DS files back into plain images for other emulators.
 
 ## What it does
 
@@ -42,7 +42,7 @@ For PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox and more:
 
 ![The ROMs tab](docs/images/en/roms.png)
 
-- **Compresses** ROMs to **7z** or **ZIP** (for emulators that crash on 7z), one archive per game; recompresses arcade ZIPs to 7z, and turns 7z files into ZIPs.
+- **Compresses** ROMs to **7z** or **ZIP** (for emulators that crash on 7z), one archive per game; recompresses arcade ZIPs to 7z, and turns 7z files into ZIPs. Nintendo 3DS games become **Z3DS** (`.zcci`), which Azahar plays as they are.
 - **Renames** ROMs with their **No-Intro** names, finds **duplicates** and keeps **one version per game** (1G1R) by your preferred regions.
 - **Collection report**: an HTML page of the games in your console folders, with a search field and filters, that shows which games you have on more than one console, arcade sets included.
 - **Checks arcade sets** for FBNeo, the RetroArch MAME cores and Flycast (NAOMI, Atomiswave), and tells the AES and MVS versions of Neo Geo games apart.

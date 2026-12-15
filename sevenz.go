@@ -78,7 +78,7 @@ var sevenZip struct {
 // disc's track.
 func isROMFile(path string) bool {
 	switch ext := extOf(path); {
-	case ext == ".zip" || ext == ".7z" || romPlatforms[ext] != "" || nointro.SystemOf(ext) != "":
+	case ext == ".zip" || ext == ".7z" || romPlatforms[ext] != "" || nointro.SystemOf(ext) != "" || is3DS(path):
 		return ext != ".bin"
 	case ext == ".bin":
 		return !hasSheet(filepath.Dir(path))
@@ -145,6 +145,9 @@ var sevenZipConverter = &converter{
 		describeROM(it)
 		// Each row tells what it becomes, which follows the format chosen.
 		to := map[bool]string{false: "7z", true: "ZIP"}[romZip()]
+		if is3DS(it.path) {
+			to = "Z3DS"
+		}
 		if it.ok {
 			it.detail = lazyf("%s → %s", it.detail, to)
 		} else if it.infoOnly {
@@ -152,6 +155,9 @@ var sevenZipConverter = &converter{
 		}
 	},
 	outName: func(it *convItem) string {
+		if is3DS(it.path) {
+			return z3dsName(it.path, it.kind)
+		}
 		return strings.TrimSuffix(filepath.Base(it.path), filepath.Ext(it.path)) + archiveExt()
 	},
 	run: func(ctx context.Context, u *ui, it *convItem, out string, verify bool,
@@ -166,7 +172,14 @@ var sevenZipConverter = &converter{
 		defer os.Remove(part)
 		var outSize int64
 		var check func() error
-		if romZip() {
+		if is3DS(it.path) {
+			size, crc, err := writeZ3DS(ctx, it.path, it.kind, part, progress)
+			if err != nil {
+				return 0, 0, err
+			}
+			outSize = size
+			check = func() error { return checkZ3DS(ctx, part, crc, progress) }
+		} else if romZip() {
 			entries, err := writeZip(ctx, u, it.path, st, part, progress)
 			if err != nil {
 				return 0, 0, err
@@ -260,6 +273,8 @@ var sevenZipConverter = &converter{
 		toolsMenu.AddSeparator()
 		toolsMenu.AddCommand(Lbl(T("smd.convert")), Command(inTab(func(t *convTab) { t.runROMJob(u, smdJob) })))
 		toolsMenu.AddCommand(Lbl(T("hdr.convert")), Command(inTab(func(t *convTab) { t.runROMJob(u, headerJob) })))
+		toolsMenu.AddSeparator()
+		toolsMenu.AddCommand(Lbl(T("z3ds.decompress")), Command(inTab(func(t *convTab) { t.runROMJob(u, z3dsJob) })))
 		// Deleting goes last, apart: it is the one tool that removes files.
 		toolsMenu.AddSeparator()
 		toolsMenu.AddCommand(Lbl(T("btn.delete")), Command(inTab(func(t *convTab) { t.deleteChecked(u) })))
@@ -514,7 +529,7 @@ func platformOf(names []string) string {
 	var found []string
 	for _, n := range names {
 		ext := extOf(n)
-		if p := cmp.Or(romPlatforms[ext], nointro.SystemOf(ext)); p != "" && !slices.Contains(found, p) {
+		if p := cmp.Or(romPlatforms[ext], nointro.SystemOf(ext), map[bool]string{true: "Nintendo 3DS"}[is3DS(n)]); p != "" && !slices.Contains(found, p) {
 			found = append(found, p)
 		}
 	}
@@ -557,6 +572,10 @@ func describeROM(it *convItem) {
 		if hasNDS(entries) {
 			it.iconLater = func() []byte { return ndsIconIn7z(it.path) }
 		}
+		return
+	}
+	if is3DS(it.path) {
+		describe3DS(it, size)
 		return
 	}
 	if ext != ".zip" {

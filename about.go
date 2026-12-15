@@ -131,8 +131,9 @@ import (
 // settings in config.json (an older gameforge.json is renamed) and takes
 // the app's name from one place, internal/brand. 2.24.4 names its temporary
 // files and folders without the app's name (and still removes the old
-// unpack folders).
-const appVersion = "2.24.4"
+// unpack folders). 2.25.0 compresses Nintendo 3DS images in the ROMs tab
+// to Z3DS (.zcci, .zcxi, .z3dsx), Azahar's format, and decompresses them.
+const appVersion = "2.25.0"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL

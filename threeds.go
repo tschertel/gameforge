@@ -1,0 +1,167 @@
+package main
+
+import (
+	"context"
+	"hash/crc32"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"gameforge/internal/brand"
+	"gameforge/internal/i18n"
+	"gameforge/internal/z3ds"
+)
+
+// Nintendo 3DS images go to Z3DS (.zcci, .zcxi, .z3dsx), which Azahar plays
+// as they are, not to 7z or ZIP, which it cannot open.
+var (
+	plain3DSExts = []string{".3ds", ".cci", ".cxi", ".3dsx"}
+	z3dsExts     = []string{".zcci", ".zcxi", ".z3dsx"}
+)
+
+// is3DS tells whether a file of the ROMs tab is a Nintendo 3DS image,
+// compressed or not.
+func is3DS(path string) bool { return hasExt(path, plain3DSExts) || hasExt(path, z3dsExts) }
+
+// describe3DS tells what a 3DS image is. A plain image can be compressed
+// (it.kind is its type); a Z3DS file is listed for what it is (it.kind is
+// "z3ds").
+func describe3DS(it *convItem, size string) {
+	it.platform = "Nintendo 3DS"
+	f, err := os.Open(it.path)
+	if err != nil {
+		it.detail = lazyf("⚠ %v", err)
+		return
+	}
+	defer f.Close()
+	if hasExt(it.path, z3dsExts) {
+		it.kind, it.infoOnly = "z3ds", true
+		h, err := z3ds.ReadHeader(f)
+		if err != nil {
+			it.detail = lazyf("%s · ⚠ %v", size, err)
+			return
+		}
+		it.detail = msg("z3ds.row", size, humanSize(int64(h.Size)))
+		return
+	}
+	img, ok := z3ds.Detect(f)
+	if !ok {
+		it.detail = msg("z3ds.not_3ds", size)
+		return
+	}
+	it.kind, it.ok = img.Type, true
+	it.detail = msg("sz.row", size)
+	if img.Encrypted {
+		it.detail = msg("z3ds.encrypted", size)
+	}
+}
+
+// z3dsName is the name of the Z3DS file of a 3DS image of type t.
+func z3dsName(path, t string) string {
+	return strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)) + z3ds.Ext(t)
+}
+
+// writeZ3DS compresses a 3DS image of type t to out and returns the size
+// written and the image's CRC-32.
+func writeZ3DS(ctx context.Context, path, t, out string, progress func(bool, int64, int64)) (int64, uint32, error) {
+	src, err := os.Open(path)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer src.Close()
+	st, err := src.Stat()
+	if err != nil {
+		return 0, 0, err
+	}
+	dst, err := os.OpenFile(out, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+	if err != nil {
+		return 0, 0, err
+	}
+	items := z3ds.DefaultItems(brand.Name+" "+appVersion, time.Now().UTC().Format("2006-01-02T15:04:05Z"))
+	crc, err := z3ds.Compress(ctx, dst, src, st.Size(), t, items, func(done, total int64) { progress(false, done, total) })
+	if err == nil {
+		err = dst.Sync()
+	}
+	size, _ := dst.Seek(0, io.SeekCurrent)
+	if cerr := dst.Close(); err == nil {
+		err = cerr
+	}
+	return size, crc, err
+}
+
+// checkZ3DS decompresses a Z3DS file and compares the image's CRC-32 with
+// want.
+func checkZ3DS(ctx context.Context, path string, want uint32, progress func(bool, int64, int64)) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, crc, err := z3ds.Decompress(ctx, io.Discard, f, func(done, total int64) { progress(true, done, total) })
+	if err != nil {
+		return err
+	}
+	if crc != want {
+		return i18n.Errorf("err.written_differs")
+	}
+	return nil
+}
+
+// z3dsJob decompresses Z3DS files back to plain images (.3ds, .cxi, .3dsx),
+// for emulators other than Azahar.
+var z3dsJob = romJob{
+	pick: func(path string) bool { return hasExt(path, z3dsExts) },
+	target: func(path string) string {
+		f, err := os.Open(path)
+		if err != nil {
+			return withExt(path, ".3ds")
+		}
+		defer f.Close()
+		h, _ := z3ds.ReadHeader(f)
+		return withExt(path, z3ds.PlainExt(h.Type))
+	},
+	write: func(ctx context.Context, src, dst string, progress func(done, total int64)) error {
+		in, err := os.Open(src)
+		if err != nil {
+			return err
+		}
+		defer in.Close()
+		out, err := os.OpenFile(dst, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
+		if err != nil {
+			return err
+		}
+		ok := false
+		defer func() {
+			out.Close()
+			if !ok {
+				os.Remove(dst)
+			}
+		}()
+		_, crc, err := z3ds.Decompress(ctx, out, in, progress)
+		if err != nil {
+			return err
+		}
+		if err := out.Sync(); err != nil {
+			return err
+		}
+		// Read back what was written.
+		if _, err := out.Seek(0, io.SeekStart); err != nil {
+			return err
+		}
+		h := crc32.NewIEEE()
+		if _, err := io.Copy(h, out); err != nil {
+			return err
+		}
+		if h.Sum32() != crc {
+			return i18n.Errorf("err.written_differs")
+		}
+		if err := out.Close(); err != nil {
+			return err
+		}
+		ok = true
+		return nil
+	},
+	empty: "z3ds.empty", confirm: "z3ds.confirm", detail: "z3ds.confirm.detail", done: "n64.converted", summary: "z3ds.summary",
+}
