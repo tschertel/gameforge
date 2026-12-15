@@ -14,11 +14,11 @@ import (
 	"gameforge/internal/z3ds"
 )
 
-// Nintendo 3DS images go to Z3DS (.zcci, .zcxi, .z3dsx), which Azahar plays
+// Nintendo 3DS images go to Z3DS (.zcci, .zcxi, .z3dsx, .zcia), which Azahar plays
 // as they are, not to 7z or ZIP, which it cannot open.
 var (
-	plain3DSExts = []string{".3ds", ".cci", ".cxi", ".3dsx"}
-	z3dsExts     = []string{".zcci", ".zcxi", ".z3dsx"}
+	plain3DSExts = []string{".3ds", ".cci", ".cxi", ".3dsx", ".cia"}
+	z3dsExts     = []string{".zcci", ".zcxi", ".z3dsx", ".zcia"}
 )
 
 // is3DS tells whether a file of the ROMs tab is a Nintendo 3DS image,
@@ -79,7 +79,7 @@ func writeZ3DS(ctx context.Context, path, t, out string, progress func(bool, int
 	if err != nil {
 		return 0, 0, err
 	}
-	items := z3ds.DefaultItems(brand.Name+" "+appVersion, time.Now().UTC().Format("2006-01-02T15:04:05Z"))
+	items := z3ds.DefaultItems(t, brand.Name+" "+appVersion, time.Now().UTC().Format("2006-01-02T15:04:05Z"))
 	crc, err := z3ds.Compress(ctx, dst, src, st.Size(), t, items, func(done, total int64) { progress(false, done, total) })
 	if err == nil {
 		err = dst.Sync()
@@ -109,7 +109,7 @@ func checkZ3DS(ctx context.Context, path string, want uint32, progress func(bool
 	return nil
 }
 
-// z3dsJob decompresses Z3DS files back to plain images (.3ds, .cxi, .3dsx),
+// z3dsJob decompresses Z3DS files back to plain images (.3ds, .cxi, .3dsx, .cia),
 // for emulators other than Azahar.
 var z3dsJob = romJob{
 	pick: func(path string) bool { return hasExt(path, z3dsExts) },

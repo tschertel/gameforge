@@ -37,6 +37,22 @@ func fakeCart(size int, decrypted bool) []byte {
 	return img
 }
 
+// fakeCIA is a CIA header (0x2020 bytes, certificates of 0xA00, a ticket
+// and a title metadata) followed by data.
+func fakeCIA(size int) []byte {
+	img := make([]byte, size)
+	le := binary.LittleEndian
+	le.PutUint32(img, 0x2020)
+	le.PutUint32(img[8:], 0xA00)
+	le.PutUint32(img[0x0C:], 0x350)
+	le.PutUint32(img[0x10:], 0xB34)
+	le.PutUint64(img[0x18:], uint64(size-0x4000))
+	for i := 0x4000; i < size; i++ {
+		img[i] = byte(i >> 12)
+	}
+	return img
+}
+
 func compress(t *testing.T, img []byte, imageType string) string {
 	t.Helper()
 	p := filepath.Join(t.TempDir(), "game"+Ext(imageType))
@@ -46,7 +62,7 @@ func compress(t *testing.T, img []byte, imageType string) string {
 	}
 	defer f.Close()
 	crc, err := Compress(context.Background(), f, bytes.NewReader(img), int64(len(img)), imageType,
-		DefaultItems("test", "2026-12-15T10:00:00Z"), nil)
+		DefaultItems(imageType, "test", "2026-12-15T10:00:00Z"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,6 +93,38 @@ func TestRoundTrip(t *testing.T) {
 		if h.Type != NCSD || h.Size != uint64(size) || !bytes.Equal(out.Bytes(), img) || crc != crc32.ChecksumIEEE(img) {
 			t.Fatalf("%d bytes: image differs (%+v)", size, h)
 		}
+	}
+}
+
+// TestCIA: a CIA is written with 32 MiB blocks, as Azahar does, and its
+// type as "CIA\0".
+func TestCIA(t *testing.T) {
+	img := fakeCIA(CIAFrameSize + 5000)
+	p := compress(t, img, CIA)
+	if filepath.Ext(p) != ".zcia" {
+		t.Fatal(p)
+	}
+	b, _ := os.ReadFile(p)
+	if string(b[4:8]) != "CIA\x00" {
+		t.Fatalf("type % x", b[4:8])
+	}
+	f, _ := os.Open(p)
+	defer f.Close()
+	h, err := ReadHeader(f)
+	if err != nil || h.Type != CIA || PlainExt(h.Type) != ".cia" {
+		t.Fatalf("%+v %v", h, err)
+	}
+	fs, err := frames(f, h, int64(len(b)))
+	if err != nil || len(fs) != 2 || fs[0].dsize != CIAFrameSize || fs[1].dsize != 5000 {
+		t.Fatalf("frames %+v, %v", fs, err)
+	}
+	items, _ := Metadata(f)
+	if string(items[2].Data) != "33554432" {
+		t.Errorf("maxframesize %s", items[2].Data)
+	}
+	var out bytes.Buffer
+	if _, _, err := Decompress(context.Background(), &out, f, nil); err != nil || !bytes.Equal(out.Bytes(), img) {
+		t.Fatalf("round trip: %v", err)
 	}
 }
 
@@ -163,6 +211,7 @@ func TestDetect(t *testing.T) {
 		{fakeCart(0x8000, true), true, NCSD, false},
 		{fakeCart(0x8000, false), true, NCSD, true},
 		{append([]byte("3DSX"), make([]byte, 60)...), true, DSX, false},
+		{fakeCIA(0x5000), true, CIA, false},
 		{make([]byte, 0x400), false, "", false},
 		{[]byte("short"), false, "", false},
 	} {

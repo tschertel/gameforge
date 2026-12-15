@@ -12,7 +12,7 @@
 
 Current version: **2.25.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
-> **New in 2.25: Nintendo 3DS for Azahar.** The ROMs tab compresses 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`) to Z3DS (`.zcci`…), the format Azahar plays without unpacking, and turns Z3DS files back into plain images for other emulators.
+> **New in 2.25: Nintendo 3DS for Azahar.** The ROMs tab compresses 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.cia`) to Z3DS (`.zcci`, `.zcia`…), the format Azahar plays without unpacking, and turns Z3DS files back into plain images for other emulators.
 
 ## What it does
 

@@ -102,3 +102,41 @@ func Test3DSInROMsTab(t *testing.T) {
 		t.Error("an existing file was overwritten")
 	}
 }
+
+// TestCIAInROMsTab: a .cia becomes a .zcia and decompresses back to a .cia.
+func TestCIAInROMsTab(t *testing.T) {
+	dir := t.TempDir()
+	img := make([]byte, 300<<10)
+	binary.LittleEndian.PutUint32(img, 0x2020)
+	binary.LittleEndian.PutUint32(img[8:], 0xA00)
+	binary.LittleEndian.PutUint32(img[0x0C:], 0x350)
+	binary.LittleEndian.PutUint32(img[0x10:], 0xB34)
+	src := filepath.Join(dir, "Game (USA).cia")
+	os.WriteFile(src, img, 0o644)
+
+	u := &ui{cfg: &config.Config{}}
+	sevenZip.ui = u
+	defer func() { sevenZip.ui = nil }()
+	it := &convItem{path: src}
+	describeROM(it)
+	if !it.ok || it.kind != z3ds.CIA {
+		t.Fatalf("cia: %+v", it)
+	}
+	out := filepath.Join(dir, sevenZipConverter.outName(it))
+	if filepath.Base(out) != "Game (USA).zcia" {
+		t.Fatal(out)
+	}
+	if _, _, err := sevenZipConverter.run(context.Background(), u, it, out, true, func(bool, int64, int64) {}); err != nil {
+		t.Fatal(err)
+	}
+	os.Remove(src)
+	if z3dsJob.target(out) != src {
+		t.Fatalf("target %s", z3dsJob.target(out))
+	}
+	if err := z3dsJob.write(context.Background(), out, src, nil); err != nil {
+		t.Fatal(err)
+	}
+	if back, _ := os.ReadFile(src); !bytes.Equal(back, img) {
+		t.Fatal("the decompressed CIA differs")
+	}
+}

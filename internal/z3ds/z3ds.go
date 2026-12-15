@@ -1,4 +1,4 @@
-// Package z3ds reads and writes Z3DS files (.zcci, .zcxi, .z3dsx), the
+// Package z3ds reads and writes Z3DS files (.zcci, .zcxi, .z3dsx, .zcia), the
 // compressed Nintendo 3DS images the Azahar emulator plays directly.
 //
 // A Z3DS file is a 32-byte header, optional metadata, then the image as a
@@ -8,7 +8,7 @@
 // little-endian.
 //
 //	0x00  "Z3DS"
-//	0x04  the image's own type: "NCSD", "NCCH", "3DSX" (or "CIA\0")
+//	0x04  the image's own type: "NCSD", "NCCH", "3DSX" or "CIA\0"
 //	0x08  version (1), reserved byte
 //	0x0A  header size (0x20)
 //	0x0C  metadata size, a multiple of 16
@@ -38,11 +38,24 @@ const (
 	NCSD = "NCSD" // a cartridge image: .3ds, .cci
 	NCCH = "NCCH" // a single content: .cxi
 	DSX  = "3DSX" // a homebrew program: .3dsx
+	CIA  = "CIA"  // an installable title: .cia (written "CIA\0")
 )
 
 // FrameSize is how much of the image each block holds, as Azahar writes
-// cartridge images.
-const FrameSize = 256 << 10
+// cartridge images; CIAFrameSize for CIA files, which are installed, not
+// read here and there.
+const (
+	FrameSize    = 256 << 10
+	CIAFrameSize = 32 << 20
+)
+
+// frameSize is the block size Azahar uses for an image of type t.
+func frameSize(t string) int {
+	if t == CIA {
+		return CIAFrameSize
+	}
+	return FrameSize
+}
 
 const (
 	headerSize    = 0x20
@@ -61,7 +74,7 @@ var ErrNotZ3DS = errors.New("not a Z3DS file")
 // Image is what Detect found in a 3DS image.
 type Image struct {
 	Type      string // NCSD, NCCH or DSX
-	Encrypted bool   // the content is encrypted (an NCSD's first partition, or the NCCH)
+	Encrypted bool   // the content is encrypted (an NCSD's first partition, or the NCCH; not told for CIA)
 }
 
 // Detect tells what kind of 3DS image r holds, from its header; ok is
@@ -71,6 +84,9 @@ func Detect(r io.ReaderAt) (img Image, ok bool) {
 	n, _ := r.ReadAt(head[:], 0)
 	if n >= 4 && string(head[:4]) == DSX {
 		return Image{Type: DSX}, true
+	}
+	if n >= 0x20 && isCIA(head[:0x20]) {
+		return Image{Type: CIA}, true
 	}
 	if n < 0x190 {
 		return img, false
@@ -95,6 +111,16 @@ func Detect(r io.ReaderAt) (img Image, ok bool) {
 	return img, false
 }
 
+// isCIA tells a CIA header, which has no magic: its own size (0x2020),
+// type 0, a certificate chain of 0xA00 bytes, and a ticket and a title
+// metadata of sensible sizes.
+func isCIA(h []byte) bool {
+	le := binary.LittleEndian
+	ticket, tmd := le.Uint32(h[0x0C:]), le.Uint32(h[0x10:])
+	return le.Uint32(h) == 0x2020 && le.Uint16(h[4:]) == 0 && le.Uint32(h[8:]) == 0xA00 &&
+		ticket > 0 && ticket < 1<<20 && tmd > 0 && tmd < 1<<20 && le.Uint32(h[0x14:]) < 1<<20
+}
+
 // encrypted reads the NoCrypto flag of an NCCH header (bit 2 of flags[7]).
 func encrypted(ncch []byte) bool { return ncch[0x188+7]&0x04 == 0 }
 
@@ -107,6 +133,8 @@ func Ext(t string) string {
 		return ".zcxi"
 	case DSX:
 		return ".z3dsx"
+	case CIA:
+		return ".zcia"
 	}
 	return ".z3ds"
 }
@@ -121,6 +149,8 @@ func PlainExt(t string) string {
 		return ".cxi"
 	case DSX:
 		return ".3dsx"
+	case CIA:
+		return ".cia"
 	}
 	return ".bin"
 }
@@ -183,13 +213,15 @@ func metadata(items []Item) []byte {
 	return append(b, make([]byte, (16-len(b)%16)%16)...)
 }
 
-// DefaultItems are the metadata Azahar writes: the program that compressed
-// the image, when (UTC, as in 2026-12-15T10:00:00Z) and the block size.
-func DefaultItems(compressor, date string) []Item {
+// DefaultItems are the metadata Azahar writes for an image of type t: the
+// program that compressed it, when (UTC, as in 2026-12-15T10:00:00Z) and
+// the block size. (Azahar also stores the title's ID and icon, but reads
+// them from the image itself.)
+func DefaultItems(t, compressor, date string) []Item {
 	return []Item{
 		{"compressor", []byte(compressor)},
 		{"date", []byte(date)},
-		{"maxframesize", []byte(strconv.Itoa(FrameSize))},
+		{"maxframesize", []byte(strconv.Itoa(frameSize(t)))},
 	}
 }
 
@@ -212,7 +244,7 @@ func Compress(ctx context.Context, dst io.WriteSeeker, src io.Reader, size int64
 		return 0, err
 	}
 	crc := crc32.NewIEEE()
-	buf := make([]byte, FrameSize)
+	buf := make([]byte, frameSize(imageType))
 	var out []byte
 	var table []byte // compressed and decompressed size of each frame
 	var read, written int64
